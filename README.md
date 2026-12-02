@@ -13,16 +13,16 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 |---|---|---|---|
 | トップ「用途から選ぶ」「お祝いから選ぶ」 | ✅ 完了 | `sections/hl-usage-picker.liquid`、`sections/hl-scene-picker.liquid` | [#1](https://github.com/kumahero/hankolab-theme/pull/1) |
 | 印鑑情報入力フォーム（単品・3本セット） | ✅ 完了 | `blocks/hl-engraving-form.liquid`、`assets/hl-engraving-form.js` | [#2](https://github.com/kumahero/hankolab-theme/pull/2) |
-| ケース・朱肉の追加料金のリアルタイム計算 | 📝 予定 | `blocks/hl-addon-picker.liquid` | — |
+| 3本セットの個別指定・ケース／朱肉／ギフト包装の追加料金と合計のリアルタイム表示 | 🔍 レビュー中 | `blocks/hl-addon-picker.liquid`、`assets/hl-addon-picker.js`、`assets/hl-cart-add.js` | [#5](https://github.com/kumahero/hankolab-theme/pull/5) |
 | カートでの彫刻内容の修正 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
-| ギフト包装・熨斗（カートページ） | 📝 予定 | `blocks/hl-gift-wrap.liquid` | — |
+| カートでのギフト包装・熨斗の内容変更 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
 | 商品ページの素材比較表 | 📝 予定 | `blocks/hl-material-compare.liquid` | — |
 
 ### 実装の見どころ
 
 - **アプリなしの注文カスタマイズ**: 彫刻文字・書体・希望運気などを Line Item Properties で注文に残す。3本セットは1本ごとに指定できる。
 - **入力チェック**: ブラウザ標準の制約検証（`setCustomValidity`）を使い、Horizon のコードを書き換えずに、不正な入力ではカートに追加されないようにした。
-- **追加料金の扱い**: Properties では価格を変えられないため、ケースなどは別商品として印鑑と一緒に `/cart/add.js` で一括追加し、非表示の `_hl_group`（UUID）で結びつける。
+- **追加料金の扱い**: Properties では価格を変えられないため、ケース・朱肉・ギフト包装は別商品として印鑑と一緒に `/cart/add.js` で一括追加し、非表示の `_hl_group`（UUID）で結びつける。追加料金と税込合計は選択・数量・バリエーションの変更に合わせてその場で計算する。
 - **ノーコード編集**: 文言・画像・配色・余白・PC/スマホ別の画像と文字サイズを、すべてテーマエディタから変更できる。画像が未設定でも、同梱のイラスト（SVG）で崩れない。
 - **モバイルファースト**: 幅 375px を基準に CSS を設計。タップ領域 44px 以上、入力欄 16px 以上。
 
