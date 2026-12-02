@@ -276,10 +276,139 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "hl_usage_picker": {
+      "type": "hl-usage-picker",
+      "blocks": {
+        "card_hl1": {
+          "type": "card",
+          "settings": {
+            "illustration": "jitsuin",
+            "label": "役所に登録",
+            "title": "実印",
+            "text": "<p>不動産の契約や公正証書など、人生の大切な場面で使う印鑑です。</p>",
+            "price_text": "5,500円〜（税込）",
+            "link": "shopify://collections/all",
+            "button_label": "詳しく見る"
+          }
+        },
+        "card_hl2": {
+          "type": "card",
+          "settings": {
+            "illustration": "ginkouin",
+            "label": "金融機関に登録",
+            "title": "銀行印",
+            "text": "<p>口座の開設や引き出しに使う印鑑です。お子さまの口座にも。</p>",
+            "price_text": "4,400円〜（税込）",
+            "link": "shopify://collections/all",
+            "button_label": "詳しく見る"
+          }
+        },
+        "card_hl3": {
+          "type": "card",
+          "settings": {
+            "illustration": "mitomein",
+            "label": "毎日使える",
+            "title": "認印",
+            "text": "<p>宅配便の受け取りや書類の確認など、日常で使う印鑑です。</p>",
+            "price_text": "3,300円〜（税込）",
+            "link": "shopify://collections/all",
+            "button_label": "詳しく見る"
+          }
+        },
+        "card_hl4": {
+          "type": "card",
+          "settings": {
+            "illustration": "set",
+            "label": "おすすめ",
+            "title": "個人用3本セット",
+            "text": "<p>実印・銀行印・認印をまとめて。素材は1本ずつ選べます。</p>",
+            "price_text": "12,100円〜（税込）",
+            "link": "shopify://collections/all",
+            "button_label": "詳しく見る"
+          }
+        }
+      },
+      "block_order": [
+        "card_hl1",
+        "card_hl2",
+        "card_hl3",
+        "card_hl4"
+      ],
+      "settings": {
+        "eyebrow": "BY PURPOSE",
+        "heading": "用途から選ぶ",
+        "description": "<p>はじめての方も、用途に合わせて最適な印鑑をお選びいただけます。</p>",
+        "mobile_layout": "list",
+        "columns_desktop": 4,
+        "accent_color": "#B7282E",
+        "padding-block-start": 56,
+        "padding-block-end": 40
+      }
+    },
+    "hl_scene_picker": {
+      "type": "hl-scene-picker",
+      "blocks": {
+        "scene_hl1": {
+          "type": "scene",
+          "settings": {
+            "scene": "birth",
+            "illustration": "birth",
+            "title": "出産祝い",
+            "recommend": "銀行印",
+            "text": "<p>お子さまの名前で作る銀行印。お祝い金の口座づくりに、一生ものの贈り物を。</p>",
+            "button_1_label": "銀行印を見る",
+            "button_1_link": "shopify://collections/all"
+          }
+        },
+        "scene_hl2": {
+          "type": "scene",
+          "settings": {
+            "scene": "celebration",
+            "illustration": "celebration",
+            "title": "卒業・成人・就職祝い",
+            "recommend": "実印・3本セット",
+            "text": "<p>社会に出る節目に。契約や手続きで必要になる実印と、日常で使う印鑑をそろえて。</p>",
+            "button_1_label": "実印を見る",
+            "button_1_link": "shopify://collections/all",
+            "button_2_label": "3本セットを見る",
+            "button_2_link": "shopify://collections/all"
+          }
+        },
+        "scene_hl3": {
+          "type": "scene",
+          "settings": {
+            "scene": "wedding",
+            "illustration": "wedding",
+            "title": "結婚祝い",
+            "recommend": "銀行印",
+            "text": "<p>新しい姓で作る銀行印。名義変更や新生活の手続きに役立つ贈り物です。</p>",
+            "button_1_label": "銀行印を見る",
+            "button_1_link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "scene_hl1",
+        "scene_hl2",
+        "scene_hl3"
+      ],
+      "settings": {
+        "eyebrow": "GIFT",
+        "heading": "お祝いから選ぶ",
+        "description": "<p>人生の節目に、一生使える印鑑を。ギフト包装・熨斗も承ります。</p>",
+        "background_color": "#F5EFE4",
+        "card_background_color": "#FFFFFF",
+        "accent_color": "#B7282E",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
     }
   },
   "order": [
     "hero_jVaWmY",
+    "hl_usage_picker",
+    "hl_scene_picker",
     "product_list_fa6P9H"
   ]
 }

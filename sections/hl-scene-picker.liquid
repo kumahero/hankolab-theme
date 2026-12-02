@@ -1,0 +1,572 @@
+{%- comment -%}
+  hankolab: トップページ「お祝いから選ぶ」セクション（最大3シーン）
+  各カードに最大2つのボタンを置ける。シーンを選ぶと、リンク先 URL に ?scene=xxx を付けて移動する
+  （商品ページ・カートページで熨斗の表書きの初期値に使う。docs/plan.md 参照）。
+{%- endcomment -%}
+
+{%- liquid
+  assign has_header = false
+  if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank
+    assign has_header = true
+  endif
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+-%}
+
+{%- if has_header or section.blocks.size > 0 -%}
+  <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+  <div
+    class="section section--page-width spacing-style hl-scene{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+    style="
+      {% render 'spacing-style', settings: section.settings %}
+      --hl-heading-size-sp: {{ section.settings.heading_size_mobile | default: 24 }}px;
+      --hl-heading-size-pc: {{ section.settings.heading_size_desktop | default: 32 }}px;
+      --hl-title-size-sp: {{ section.settings.title_size_mobile | default: 19 }}px;
+      --hl-title-size-pc: {{ section.settings.title_size_desktop | default: 22 }}px;
+      --hl-text-size-sp: {{ section.settings.text_size_mobile | default: 15 }}px;
+      --hl-text-size-pc: {{ section.settings.text_size_desktop | default: 15 }}px;
+      {% if section.settings.card_background_color != blank %}--hl-card-bg: {{ section.settings.card_background_color }};{% endif %}
+      {% if section.settings.accent_color != blank %}--hl-accent: {{ section.settings.accent_color }};{% endif %}
+    "
+  >
+    <div class="hl-scene__inner">
+      {%- if has_header -%}
+        <header class="hl-scene__header">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="hl-scene__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="hl-scene__heading">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.description != blank -%}
+            <div class="hl-scene__description">{{ section.settings.description }}</div>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="hl-scene__grid" role="list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign scene = block.settings.scene
+              assign btn1_url = block.settings.button_1_link
+              assign btn2_url = block.settings.button_2_link
+
+              if scene != blank and scene != 'none'
+                if btn1_url != blank
+                  if btn1_url contains '?'
+                    assign btn1_url = btn1_url | append: '&scene=' | append: scene
+                  else
+                    assign btn1_url = btn1_url | append: '?scene=' | append: scene
+                  endif
+                endif
+                if btn2_url != blank
+                  if btn2_url contains '?'
+                    assign btn2_url = btn2_url | append: '&scene=' | append: scene
+                  else
+                    assign btn2_url = btn2_url | append: '?scene=' | append: scene
+                  endif
+                endif
+              endif
+
+              assign show_btn1 = false
+              if block.settings.button_1_label != blank and btn1_url != blank
+                assign show_btn1 = true
+              endif
+              assign show_btn2 = false
+              if block.settings.button_2_label != blank and btn2_url != blank
+                assign show_btn2 = true
+              endif
+            -%}
+            <li class="hl-scene__item" {{ block.shopify_attributes }}>
+              <article class="hl-scene-card">
+                {%- render 'hl-card-media',
+                  image_desktop: block.settings.image_desktop,
+                  image_mobile: block.settings.image_mobile,
+                  illustration: block.settings.illustration,
+                  alt: block.settings.title,
+                  sizes: '(min-width: 750px) 33vw, 100vw',
+                  class: 'hl-scene-card__media'
+                -%}
+
+                <div class="hl-scene-card__body">
+                  {%- if block.settings.title != blank -%}
+                    <h3 class="hl-scene-card__title">{{ block.settings.title | escape }}</h3>
+                  {%- endif -%}
+
+                  {%- if block.settings.recommend != blank -%}
+                    <p class="hl-scene-card__recommend">
+                      <span class="hl-scene-card__recommend-label">おすすめ</span>
+                      {{- block.settings.recommend | escape -}}
+                    </p>
+                  {%- endif -%}
+
+                  {%- if block.settings.text != blank -%}
+                    <div class="hl-scene-card__text">{{ block.settings.text }}</div>
+                  {%- endif -%}
+
+                  {%- if show_btn1 or show_btn2 -%}
+                    <div class="hl-scene-card__buttons">
+                      {%- if show_btn1 -%}
+                        <a href="{{ btn1_url }}" class="button hl-scene-card__button">
+                          {{- block.settings.button_1_label | escape -}}
+                        </a>
+                      {%- endif -%}
+                      {%- if show_btn2 -%}
+                        <a href="{{ btn2_url }}" class="button button-secondary hl-scene-card__button">
+                          {{- block.settings.button_2_label | escape -}}
+                        </a>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: お祝いから選ぶ（モバイルファースト: 375px 基準） */
+  .hl-scene {
+    --hl-card-bg: rgb(var(--color-foreground-rgb) / 0.03);
+    --hl-accent: #b7282e;
+  }
+
+  .hl-scene__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hl-scene__header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .hl-scene__eyebrow {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .hl-scene__heading {
+    margin: 0;
+    font-size: var(--hl-heading-size-sp);
+    line-height: 1.4;
+  }
+
+  .hl-scene__description {
+    font-size: var(--hl-text-size-sp);
+    line-height: 1.8;
+  }
+
+  .hl-scene__description > * {
+    margin: 0;
+  }
+
+  .hl-scene__grid {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hl-scene-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--hl-card-bg);
+  }
+
+  /* スマホでは画像を少し横長にして、縦に長くなりすぎないようにする */
+  .hl-scene-card__media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .hl-scene-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .hl-scene-card__title {
+    margin: 0;
+    font-size: var(--hl-title-size-sp);
+    line-height: 1.4;
+  }
+
+  .hl-scene-card__recommend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .hl-scene-card__recommend-label {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--hl-accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .hl-scene-card__text {
+    font-size: var(--hl-text-size-sp);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-scene-card__text > * {
+    margin: 0;
+  }
+
+  .hl-scene-card__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  /* タップしやすいボタン（高さ 48px 以上・全幅） */
+  .hl-scene-card__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-scene__inner {
+      gap: 40px;
+    }
+
+    .hl-scene__heading {
+      font-size: var(--hl-heading-size-pc);
+    }
+
+    .hl-scene__description,
+    .hl-scene-card__text {
+      font-size: var(--hl-text-size-pc);
+    }
+
+    .hl-scene__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .hl-scene-card__media {
+      aspect-ratio: 4 / 3;
+    }
+
+    .hl-scene-card__body {
+      padding: 20px;
+    }
+
+    .hl-scene-card__title {
+      font-size: var(--hl-title-size-pc);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "お祝いから選ぶ（hankolab）",
+  "tag": "section",
+  "class": "hl-scene-section",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "header",
+      "content": "見出し"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "見出しの上の小さな文字",
+      "default": "GIFT"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "見出し",
+      "default": "お祝いから選ぶ"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "説明文",
+      "default": "<p>人生の節目に、一生使える印鑑を。ギフト包装・熨斗も承ります。</p>"
+    },
+    {
+      "type": "header",
+      "content": "文字サイズ（スマホ）"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "見出し",
+      "min": 18,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "カードのタイトル",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 19
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "本文",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "文字サイズ（PC）"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "見出し",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "label": "カードのタイトル",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "label": "本文",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "配色"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "背景色",
+      "info": "空欄の場合はテーマの背景色になります。文字色は背景に合わせて自動で調整されます。"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "カードの背景色"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "アクセント色（おすすめラベル）",
+      "default": "#B7282E"
+    },
+    {
+      "type": "header",
+      "content": "余白"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "上",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "下",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scene",
+      "name": "シーン",
+      "settings": [
+        {
+          "type": "select",
+          "id": "scene",
+          "label": "シーンの種類",
+          "info": "リンク先に ?scene=… を付け、熨斗の表書きの初期値に使います",
+          "options": [
+            { "value": "birth", "label": "出産祝い" },
+            { "value": "celebration", "label": "卒業・成人・就職祝い" },
+            { "value": "wedding", "label": "結婚祝い" },
+            { "value": "none", "label": "指定しない" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "header",
+          "content": "画像"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "画像（PC）",
+          "info": "推奨: 横 1200px 以上・比率 4:3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "画像（スマホ）",
+          "info": "空欄の場合は PC 用の画像を使います。推奨比率 16:9"
+        },
+        {
+          "type": "select",
+          "id": "illustration",
+          "label": "画像がないときのイラスト",
+          "options": [
+            { "value": "birth", "label": "出産祝い" },
+            { "value": "celebration", "label": "卒業・成人・就職祝い" },
+            { "value": "wedding", "label": "結婚祝い" },
+            { "value": "none", "label": "表示しない" }
+          ],
+          "default": "birth"
+        },
+        {
+          "type": "header",
+          "content": "内容"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "タイトル"
+        },
+        {
+          "type": "text",
+          "id": "recommend",
+          "label": "おすすめの印鑑",
+          "info": "例: 銀行印"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "説明文"
+        },
+        {
+          "type": "header",
+          "content": "ボタン"
+        },
+        {
+          "type": "text",
+          "id": "button_1_label",
+          "label": "ボタン1の文言"
+        },
+        {
+          "type": "url",
+          "id": "button_1_link",
+          "label": "ボタン1のリンク先"
+        },
+        {
+          "type": "text",
+          "id": "button_2_label",
+          "label": "ボタン2の文言",
+          "info": "文言とリンク先の両方を入れたときだけ表示します"
+        },
+        {
+          "type": "url",
+          "id": "button_2_link",
+          "label": "ボタン2のリンク先"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "お祝いから選ぶ（hankolab）",
+      "blocks": [
+        {
+          "type": "scene",
+          "settings": {
+            "scene": "birth",
+            "illustration": "birth",
+            "title": "出産祝い",
+            "recommend": "銀行印",
+            "text": "<p>お子さまの名前で作る銀行印。お祝い金の口座づくりに、一生ものの贈り物を。</p>",
+            "button_1_label": "銀行印を見る"
+          }
+        },
+        {
+          "type": "scene",
+          "settings": {
+            "scene": "celebration",
+            "illustration": "celebration",
+            "title": "卒業・成人・就職祝い",
+            "recommend": "実印・3本セット",
+            "text": "<p>社会に出る節目に。契約や手続きで必要になる実印と、日常で使う印鑑をそろえて。</p>",
+            "button_1_label": "実印を見る",
+            "button_2_label": "3本セットを見る"
+          }
+        },
+        {
+          "type": "scene",
+          "settings": {
+            "scene": "wedding",
+            "illustration": "wedding",
+            "title": "結婚祝い",
+            "recommend": "銀行印",
+            "text": "<p>新しい姓で作る銀行印。名義変更や新生活の手続きに役立つ贈り物です。</p>",
+            "button_1_label": "銀行印を見る"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

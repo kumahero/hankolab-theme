@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="実印のイラスト">
+  <defs>
+    <linearGradient id="wood" x1="0" x2="1">
+      <stop offset="0" stop-color="#C9A06A"/>
+      <stop offset=".45" stop-color="#E3C495"/>
+      <stop offset="1" stop-color="#B98D57"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#F5EFE4"/>
+  <ellipse cx="128" cy="252" rx="56" ry="9" fill="#000" opacity=".08"/>
+  <rect x="96" y="58" width="64" height="192" rx="10" fill="url(#wood)"/>
+  <ellipse cx="128" cy="62" rx="30" ry="8" fill="#EBD3AE"/>
+  <circle cx="128" cy="86" r="4" fill="#8A6537"/>
+  <g transform="translate(272 150)">
+    <circle r="66" fill="none" stroke="#B7282E" stroke-width="7"/>
+    <line x1="0" y1="-56" x2="0" y2="56" stroke="#B7282E" stroke-width="2" opacity=".35"/>
+    <g fill="#B7282E" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="40" font-weight="700" text-anchor="middle">
+      <text x="22" y="-6">山</text>
+      <text x="22" y="38">田</text>
+      <text x="-22" y="-6">太</text>
+      <text x="-22" y="38">郎</text>
+    </g>
+  </g>
+</svg>

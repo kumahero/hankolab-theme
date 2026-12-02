@@ -1,0 +1,81 @@
+{%- doc -%}
+  hankolab: カード用の画像を出力する。
+  PC 用・スマホ用の画像を <picture> で出し分け、どちらも未設定なら同梱のイラスト（SVG）を表示する。
+  イラストも「なし」の場合、テーマエディタ内でのみプレースホルダーを表示し、公開ページでは何も出力しない。
+
+  @param {image} [image_desktop] - PC 用の画像
+  @param {image} [image_mobile] - スマホ用の画像（未設定なら PC 用を使う）
+  @param {string} [illustration] - 画像がないときのイラスト名（例: 'jitsuin'）。'none' で非表示
+  @param {string} [alt] - 代替テキスト（画像に alt があればそちらを優先）
+  @param {string} [sizes] - img の sizes 属性
+  @param {string} [class] - ラッパーに付けるクラス
+
+  @example
+  {% render 'hl-card-media', image_desktop: block.settings.image_desktop, illustration: 'jitsuin', alt: block.settings.title %}
+{%- enddoc -%}
+
+{%- liquid
+  assign img_pc = image_desktop
+  assign img_sp = image_mobile | default: image_desktop
+  assign media_sizes = sizes | default: '(min-width: 750px) 33vw, 100vw'
+  assign media_alt = alt | default: '' | strip_html | escape
+-%}
+
+{%- if img_pc != blank or img_sp != blank -%}
+  <div class="hl-card-media {{ class }}">
+    <picture>
+      {%- if img_pc != blank -%}
+        <source
+          media="(min-width: 750px)"
+          srcset="{{ img_pc | image_url: width: 600 }} 600w, {{ img_pc | image_url: width: 900 }} 900w, {{ img_pc | image_url: width: 1200 }} 1200w"
+          sizes="{{ media_sizes }}"
+        >
+      {%- endif -%}
+      {%- liquid
+        assign img_alt = img_sp.alt | default: media_alt | escape
+        echo img_sp | image_url: width: 750 | image_tag: widths: '375, 550, 750, 1100', sizes: media_sizes, loading: 'lazy', alt: img_alt, class: 'hl-card-media__img'
+      -%}
+    </picture>
+  </div>
+{%- elsif illustration != blank and illustration != 'none' -%}
+  {%- assign illust_file = 'hl-illust-' | append: illustration | append: '.svg' -%}
+  <div class="hl-card-media hl-card-media--illustration {{ class }}">
+    <img
+      src="{{ illust_file | asset_url }}"
+      alt="{{ media_alt }}"
+      width="400"
+      height="300"
+      loading="lazy"
+      class="hl-card-media__img"
+    >
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="hl-card-media hl-card-media--placeholder {{ class }}">
+    {{ 'image' | placeholder_svg_tag: 'hl-card-media__img' }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: カード画像（4:3 で固定し、読み込み時のレイアウトのずれを防ぐ） */
+  .hl-card-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: rgb(var(--color-foreground-rgb) / 0.04);
+  }
+
+  .hl-card-media__img,
+  .hl-card-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hl-card-media__img {
+    object-fit: cover;
+  }
+
+  .hl-card-media--placeholder .hl-card-media__img {
+    fill: rgb(var(--color-foreground-rgb) / 0.3);
+  }
+{% endstylesheet %}
