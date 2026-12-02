@@ -1,0 +1,768 @@
+{%- comment -%}
+  hankolab: 印鑑情報入力フォーム（商品ページ用テーマブロック）
+  - 使用者・購入者の氏名／ふりがな、想い・ご要望
+  - 1本ごとの 書体／彫り方／縦彫り・横彫り／彫刻文字／希望運気（最大3つ or 職人におまかせ）／ケース
+  - 3本セットでは 実印・銀行印・認印 の3本分を表示する
+  入力欄は form 属性で Horizon の商品フォーム（buy-buttons ブロック）に紐づけ、Line Item Properties として送信する。
+  ケースを選んだ場合のみ assets/hl-engraving-form.js がカート追加を引き受け、印鑑とケースをまとめて追加する。
+  仕様: docs/plan.md
+{%- endcomment -%}
+
+{%- liquid
+  assign product = closest.product
+  assign seal_type = block.settings.seal_type
+  if seal_type == 'auto'
+    assign seal_type = blank
+    for tag in product.tags
+      case tag
+        when 'hl-jitsuin'
+          assign seal_type = 'jitsuin'
+        when 'hl-ginkouin'
+          assign seal_type = 'ginkouin'
+        when 'hl-mitomein'
+          assign seal_type = 'mitomein'
+        when 'hl-set'
+          assign seal_type = 'set'
+      endcase
+    endfor
+  endif
+
+  if seal_type == 'set'
+    assign stamp_keys = 'jitsuin,ginkouin,mitomein' | split: ','
+  elsif seal_type != blank
+    assign stamp_keys = seal_type | split: ','
+  endif
+
+  assign form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign uid = 'hl-engrave-' | append: block.id
+
+  assign fonts = block.settings.fonts | newline_to_br | split: '<br />'
+  assign fortunes = block.settings.fortunes | newline_to_br | split: '<br />'
+
+  comment
+    印鑑本体のバリエーションの「サイズ」オプションの位置（単品でケースを絞り込むのに使う）
+  endcomment
+  assign seal_size_index = -1
+  for option in product.options_with_values
+    if option.name contains 'サイズ'
+      assign seal_size_index = forloop.index0
+    endif
+  endfor
+
+  comment
+    ケース商品の「対応サイズ」オプションの位置。それ以外の最初のオプションを素材名として表示する
+  endcomment
+  assign case_product = block.settings.case_product
+  assign case_size_index = -1
+  assign case_material_index = -1
+  if case_product != blank
+    for option in case_product.options_with_values
+      if option.name contains 'サイズ'
+        assign case_size_index = forloop.index0
+      elsif case_material_index == -1
+        assign case_material_index = forloop.index0
+      endif
+    endfor
+  endif
+-%}
+
+{%- if product != blank and seal_type != blank -%}
+  <hl-engraving-form
+    class="hl-engrave"
+    data-form-id="{{ form_id }}"
+    data-seal-type="{{ seal_type }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank -%}
+      <h2 class="hl-engrave__heading">{{ block.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if block.settings.intro != blank -%}
+      <div class="hl-engrave__intro">{{ block.settings.intro }}</div>
+    {%- endif -%}
+
+    {%- comment -%} ===== 使用者・購入者 ===== {%- endcomment -%}
+    <fieldset class="hl-engrave__group">
+      <legend class="hl-engrave__legend">印鑑を使う方のお名前</legend>
+
+      <div class="hl-engrave__name-grid">
+        <div class="hl-engrave__field">
+          <label for="{{ uid }}-user-sei">姓<span class="hl-engrave__req">必須</span></label>
+          <input id="{{ uid }}-user-sei" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="sei"
+            autocomplete="family-name" maxlength="10" placeholder="山田" required aria-describedby="{{ uid }}-user-sei-error">
+          <p class="hl-engrave__error" id="{{ uid }}-user-sei-error" data-error hidden></p>
+        </div>
+        <div class="hl-engrave__field">
+          <label for="{{ uid }}-user-mei">名<span class="hl-engrave__req">必須</span></label>
+          <input id="{{ uid }}-user-mei" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="mei"
+            autocomplete="given-name" maxlength="10" placeholder="太郎" required aria-describedby="{{ uid }}-user-mei-error">
+          <p class="hl-engrave__error" id="{{ uid }}-user-mei-error" data-error hidden></p>
+        </div>
+        <div class="hl-engrave__field">
+          <label for="{{ uid }}-user-sei-kana">せい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+          <input id="{{ uid }}-user-sei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="sei_kana"
+            maxlength="20" placeholder="やまだ" required aria-describedby="{{ uid }}-user-sei-kana-error">
+          <p class="hl-engrave__error" id="{{ uid }}-user-sei-kana-error" data-error hidden></p>
+        </div>
+        <div class="hl-engrave__field">
+          <label for="{{ uid }}-user-mei-kana">めい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+          <input id="{{ uid }}-user-mei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="mei_kana"
+            maxlength="20" placeholder="たろう" required aria-describedby="{{ uid }}-user-mei-kana-error">
+          <p class="hl-engrave__error" id="{{ uid }}-user-mei-kana-error" data-error hidden></p>
+        </div>
+      </div>
+      <input type="hidden" form="{{ form_id }}" name="properties[使用者氏名]" data-output="user-name">
+      <input type="hidden" form="{{ form_id }}" name="properties[使用者ふりがな]" data-output="user-kana">
+
+      <label class="hl-engrave__check">
+        <input type="checkbox" data-role="same-as-user" checked>
+        <span>購入者も同じ（ご自分用）</span>
+      </label>
+
+      <div class="hl-engrave__purchaser" data-purchaser hidden>
+        <p class="hl-engrave__sublegend">ご購入者のお名前（贈り物の場合）</p>
+        <div class="hl-engrave__name-grid">
+          <div class="hl-engrave__field">
+            <label for="{{ uid }}-buyer-sei">姓<span class="hl-engrave__req">必須</span></label>
+            <input id="{{ uid }}-buyer-sei" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="sei"
+              autocomplete="family-name" maxlength="10" required disabled aria-describedby="{{ uid }}-buyer-sei-error">
+            <p class="hl-engrave__error" id="{{ uid }}-buyer-sei-error" data-error hidden></p>
+          </div>
+          <div class="hl-engrave__field">
+            <label for="{{ uid }}-buyer-mei">名<span class="hl-engrave__req">必須</span></label>
+            <input id="{{ uid }}-buyer-mei" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="mei"
+              autocomplete="given-name" maxlength="10" required disabled aria-describedby="{{ uid }}-buyer-mei-error">
+            <p class="hl-engrave__error" id="{{ uid }}-buyer-mei-error" data-error hidden></p>
+          </div>
+          <div class="hl-engrave__field">
+            <label for="{{ uid }}-buyer-sei-kana">せい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+            <input id="{{ uid }}-buyer-sei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="sei_kana"
+              maxlength="20" required disabled aria-describedby="{{ uid }}-buyer-sei-kana-error">
+            <p class="hl-engrave__error" id="{{ uid }}-buyer-sei-kana-error" data-error hidden></p>
+          </div>
+          <div class="hl-engrave__field">
+            <label for="{{ uid }}-buyer-mei-kana">めい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+            <input id="{{ uid }}-buyer-mei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="mei_kana"
+              maxlength="20" required disabled aria-describedby="{{ uid }}-buyer-mei-kana-error">
+            <p class="hl-engrave__error" id="{{ uid }}-buyer-mei-kana-error" data-error hidden></p>
+          </div>
+        </div>
+        <input type="hidden" form="{{ form_id }}" name="properties[購入者氏名]" data-output="buyer-name" disabled>
+        <input type="hidden" form="{{ form_id }}" name="properties[購入者ふりがな]" data-output="buyer-kana" disabled>
+      </div>
+    </fieldset>
+
+    {%- if block.settings.font_sample_image != blank -%}
+      <figure class="hl-engrave__font-sample">
+        {{ block.settings.font_sample_image | image_url: width: 1200 | image_tag:
+          widths: '375, 750, 1100', sizes: '(min-width: 990px) 500px, 100vw', loading: 'lazy', alt: '書体の見本' }}
+        <figcaption>書体の見本</figcaption>
+      </figure>
+    {%- endif -%}
+
+    {%- comment -%} ===== 1本ごとの彫刻内容 ===== {%- endcomment -%}
+    {%- for key in stamp_keys -%}
+      {%- liquid
+        case key
+          when 'jitsuin'
+            assign stamp_label = '実印'
+            assign styles = 'フルネーム,姓のみ' | split: ','
+            assign size_text = block.settings.size_jitsuin
+          when 'ginkouin'
+            assign stamp_label = '銀行印'
+            assign styles = '姓のみ,名のみ' | split: ','
+            assign size_text = block.settings.size_ginkouin
+          when 'mitomein'
+            assign stamp_label = '認印'
+            assign styles = '姓のみ' | split: ','
+            assign size_text = block.settings.size_mitomein
+        endcase
+
+        assign prefix = ''
+        if seal_type == 'set'
+          assign prefix = stamp_label | append: '_'
+        else
+          assign size_text = ''
+        endif
+        assign sid = uid | append: '-' | append: key
+      -%}
+      <fieldset
+        class="hl-engrave__group hl-engrave__stamp"
+        data-stamp="{{ key }}"
+        data-label="{{ stamp_label }}"
+        {% if size_text != blank %}data-size="{{ size_text | escape }}"{% endif %}
+      >
+        <legend class="hl-engrave__legend">
+          {%- if seal_type == 'set' -%}
+            {{ stamp_label }}{% if size_text != blank %}（{{ size_text | escape }}）{% endif %}
+          {%- else -%}
+            彫刻内容
+          {%- endif -%}
+        </legend>
+
+        {%- comment -%} 書体 {%- endcomment -%}
+        <div class="hl-engrave__field" role="radiogroup" aria-labelledby="{{ sid }}-font-label">
+          <p class="hl-engrave__label" id="{{ sid }}-font-label">書体</p>
+          <div class="hl-engrave__pills">
+            {%- for font in fonts -%}
+              {%- assign font_name = font | strip -%}
+              {%- if font_name != blank -%}
+                <label class="hl-engrave__pill">
+                  <input type="radio" form="{{ form_id }}" name="properties[{{ prefix }}書体]" value="{{ font_name | escape }}"
+                    {% if forloop.first %}checked{% endif %}>
+                  <span>{{ font_name | escape }}</span>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+        {%- comment -%} 彫り方（選択肢が1つなら表示のみ） {%- endcomment -%}
+        <div class="hl-engrave__field">
+          <p class="hl-engrave__label" id="{{ sid }}-style-label">彫り方</p>
+          {%- if styles.size > 1 -%}
+            <div class="hl-engrave__pills" role="radiogroup" aria-labelledby="{{ sid }}-style-label">
+              {%- for style in styles -%}
+                <label class="hl-engrave__pill">
+                  <input type="radio" form="{{ form_id }}" name="properties[{{ prefix }}彫り方]" value="{{ style }}"
+                    data-role="style" {% if forloop.first %}checked{% endif %}>
+                  <span>{{ style }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <p class="hl-engrave__static">{{ styles.first }}</p>
+            <input type="hidden" form="{{ form_id }}" name="properties[{{ prefix }}彫り方]" value="{{ styles.first }}" data-role="style">
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} 縦彫り／横彫り（横彫りは銀行印の「名のみ」だけ） {%- endcomment -%}
+        <div class="hl-engrave__field">
+          <p class="hl-engrave__label" id="{{ sid }}-dir-label">縦彫り／横彫り</p>
+          {%- if key == 'ginkouin' -%}
+            <div class="hl-engrave__pills" role="radiogroup" aria-labelledby="{{ sid }}-dir-label">
+              <label class="hl-engrave__pill">
+                <input type="radio" form="{{ form_id }}" name="properties[{{ prefix }}縦横]" value="縦彫り" data-role="direction" checked>
+                <span>縦彫り</span>
+              </label>
+              <label class="hl-engrave__pill">
+                <input type="radio" form="{{ form_id }}" name="properties[{{ prefix }}縦横]" value="横彫り" data-role="direction" disabled>
+                <span>横彫り</span>
+              </label>
+            </div>
+            <p class="hl-engrave__hint" data-direction-hint>横彫りは「名のみ」のときに選べます。</p>
+          {%- else -%}
+            <p class="hl-engrave__static">縦彫り</p>
+            <input type="hidden" form="{{ form_id }}" name="properties[{{ prefix }}縦横]" value="縦彫り">
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} 彫刻文字 {%- endcomment -%}
+        <div class="hl-engrave__field">
+          <label for="{{ sid }}-text">彫刻文字<span class="hl-engrave__req">必須</span></label>
+          <input
+            id="{{ sid }}-text"
+            type="text"
+            form="{{ form_id }}"
+            name="properties[{{ prefix }}彫刻文字]"
+            data-role="engrave-text"
+            required
+            autocomplete="off"
+            aria-describedby="{{ sid }}-text-hint {{ sid }}-text-error"
+          >
+          <p class="hl-engrave__hint" id="{{ sid }}-text-hint" data-text-hint>お名前と彫り方から自動で入力されます。変更もできます。</p>
+          <p class="hl-engrave__error" id="{{ sid }}-text-error" data-error hidden></p>
+        </div>
+
+        {%- comment -%} 希望運気（最大3つ／職人におまかせは排他） {%- endcomment -%}
+        <fieldset class="hl-engrave__fortunes">
+          <legend class="hl-engrave__label">希望運気<span class="hl-engrave__note">（最大3つまで）</span></legend>
+          <div class="hl-engrave__pills">
+            {%- for fortune in fortunes -%}
+              {%- assign fortune_name = fortune | strip -%}
+              {%- if fortune_name != blank -%}
+                <label class="hl-engrave__pill">
+                  <input type="checkbox" value="{{ fortune_name | escape }}" data-role="fortune">
+                  <span>{{ fortune_name | escape }}</span>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+            <label class="hl-engrave__pill hl-engrave__pill--wide">
+              <input type="checkbox" value="職人におまかせ" data-role="fortune-omakase" checked>
+              <span>職人におまかせ</span>
+            </label>
+          </div>
+          <p class="hl-engrave__hint" data-fortune-status aria-live="polite"></p>
+          <input type="hidden" form="{{ form_id }}" name="properties[{{ prefix }}希望運気]" value="職人におまかせ" data-output="fortune">
+        </fieldset>
+
+        {%- comment -%} ケース（別商品として追加） {%- endcomment -%}
+        {%- if case_product != blank -%}
+          <fieldset class="hl-engrave__cases">
+            <legend class="hl-engrave__label">印鑑ケース<span class="hl-engrave__note">（任意）</span></legend>
+            <div class="hl-engrave__case-list">
+              <label class="hl-engrave__case">
+                <input type="radio" name="{{ sid }}-case" value="" data-role="case" checked>
+                <span class="hl-engrave__case-name">ケースなし</span>
+              </label>
+              {%- for variant in case_product.variants -%}
+                {%- liquid
+                  if case_material_index >= 0
+                    assign case_name = variant.options[case_material_index]
+                  else
+                    assign case_name = variant.title
+                  endif
+                  assign case_size = ''
+                  if case_size_index >= 0
+                    assign case_size = variant.options[case_size_index]
+                  endif
+                -%}
+                <label class="hl-engrave__case" data-case-size="{{ case_size | escape }}">
+                  <input
+                    type="radio"
+                    name="{{ sid }}-case"
+                    value="{{ variant.id }}"
+                    data-role="case"
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                  <span class="hl-engrave__case-name">
+                    {{- case_name | escape -}}
+                    {%- unless variant.available %}（在庫切れ）{% endunless -%}
+                  </span>
+                  <span class="hl-engrave__case-price">＋{{ variant.price | money }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+            <p class="hl-engrave__hint" data-case-empty hidden>このサイズに合うケースは現在ありません。</p>
+          </fieldset>
+        {%- endif -%}
+      </fieldset>
+    {%- endfor -%}
+
+    {%- comment -%} ===== 想い・ご要望 ===== {%- endcomment -%}
+    <div class="hl-engrave__group hl-engrave__field">
+      <label for="{{ uid }}-message">印鑑に込める想い・ご要望<span class="hl-engrave__note">（任意）</span></label>
+      <textarea
+        id="{{ uid }}-message"
+        form="{{ form_id }}"
+        name="properties[想い・ご要望]"
+        rows="3"
+        maxlength="200"
+        data-role="message"
+        placeholder="例: 就職のお祝いに。旧字体「髙」で彫ってください。"
+        aria-describedby="{{ uid }}-message-count"
+      ></textarea>
+      <p class="hl-engrave__hint hl-engrave__counter" id="{{ uid }}-message-count" data-message-count>0 / 200文字</p>
+    </div>
+
+    <input type="hidden" form="{{ form_id }}" name="properties[_hl_group]" data-output="group">
+    <input type="hidden" form="{{ form_id }}" name="properties[_hl_version]" value="1">
+
+    <p class="hl-engrave__submit-error" data-submit-error role="alert" hidden></p>
+
+    <script type="application/json" data-seal-variant-sizes>
+      {
+        {%- if seal_size_index >= 0 -%}
+          {%- for variant in product.variants -%}
+            "{{ variant.id }}": {{ variant.options[seal_size_index] | json }}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        {%- endif -%}
+      }
+    </script>
+  </hl-engraving-form>
+
+  <script src="{{ 'hl-engraving-form.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- elsif request.design_mode -%}
+  <div class="hl-engrave hl-engrave--notice" {{ block.shopify_attributes }}>
+    <p>
+      印鑑情報入力フォーム: この商品には表示されません。<br>
+      商品にタグ（hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set）を付けるか、ブロック設定の「印鑑の種類」を選んでください。
+    </p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: 印鑑情報入力フォーム（モバイルファースト: 375px 基準） */
+  .hl-engrave {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hl-engrave--notice {
+    padding: 12px 16px;
+    border: 1px dashed var(--hl-line);
+    font-size: 13px;
+  }
+
+  .hl-engrave__heading {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .hl-engrave__intro > * {
+    margin: 0;
+  }
+
+  .hl-engrave__group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--hl-line);
+    border-radius: 8px;
+  }
+
+  .hl-engrave__legend {
+    padding: 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .hl-engrave__sublegend {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .hl-engrave__fortunes,
+  .hl-engrave__cases {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .hl-engrave__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .hl-engrave__label,
+  .hl-engrave__field > label {
+    margin: 0;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .hl-engrave__req {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--hl-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    vertical-align: 1px;
+  }
+
+  .hl-engrave__note {
+    color: var(--hl-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .hl-engrave__name-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* iOS で拡大されないよう入力欄は 16px 以上・高さ 44px 以上 */
+  .hl-engrave input[type='text'],
+  .hl-engrave textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
+    border-radius: 6px;
+    background: var(--color-input-background, #fff);
+    color: var(--color-input-text, inherit);
+    font-size: 16px;
+  }
+
+  .hl-engrave input[type='text'][aria-invalid='true'],
+  .hl-engrave textarea[aria-invalid='true'] {
+    border-color: var(--hl-accent);
+  }
+
+  .hl-engrave__check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .hl-engrave__check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--hl-accent);
+  }
+
+  .hl-engrave__purchaser {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hl-engrave__purchaser[hidden] {
+    display: none;
+  }
+
+  .hl-engrave__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hl-engrave__pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .hl-engrave__pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hl-engrave__pill span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .hl-engrave__pill input:checked + span {
+    border-color: var(--hl-accent);
+    background: var(--hl-accent);
+    color: #fff;
+  }
+
+  .hl-engrave__pill input:focus-visible + span {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-engrave__pill input:disabled + span {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .hl-engrave__static {
+    margin: 0;
+  }
+
+  .hl-engrave__hint {
+    margin: 0;
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hl-engrave__hint:empty {
+    display: none;
+  }
+
+  .hl-engrave__hint[hidden],
+  .hl-engrave__error[hidden],
+  .hl-engrave__submit-error[hidden] {
+    display: none;
+  }
+
+  .hl-engrave__error,
+  .hl-engrave__submit-error {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .hl-engrave__case-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hl-engrave__case {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .hl-engrave__case[hidden] {
+    display: none;
+  }
+
+  .hl-engrave__case:has(input:checked) {
+    border-color: var(--hl-accent);
+    box-shadow: inset 0 0 0 1px var(--hl-accent);
+  }
+
+  .hl-engrave__case:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .hl-engrave__case input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--hl-accent);
+  }
+
+  .hl-engrave__case-price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hl-engrave__counter {
+    text-align: right;
+  }
+
+  .hl-engrave__font-sample {
+    margin: 0;
+  }
+
+  .hl-engrave__font-sample img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .hl-engrave__font-sample figcaption {
+    color: var(--hl-muted);
+    font-size: 13px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-engrave__group {
+      padding: 20px;
+    }
+
+    .hl-engrave__name-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "印鑑情報入力フォーム（hankolab）",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "seal_type",
+      "label": "印鑑の種類",
+      "info": "「自動」の場合、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set で判定します。タグがない商品には表示しません。",
+      "options": [
+        { "value": "auto", "label": "自動（商品タグで判定）" },
+        { "value": "jitsuin", "label": "実印" },
+        { "value": "ginkouin", "label": "銀行印" },
+        { "value": "mitomein", "label": "認印" },
+        { "value": "set", "label": "3本セット" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "header",
+      "content": "見出し"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "見出し",
+      "default": "彫刻内容の入力"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "説明文",
+      "default": "<p>ご入力内容をもとに、職人が一本ずつ手作業で仕上げます。</p>"
+    },
+    {
+      "type": "header",
+      "content": "選択肢"
+    },
+    {
+      "type": "textarea",
+      "id": "fonts",
+      "label": "書体の一覧（1行に1つ）",
+      "default": "印相体\n篆書体\n古印体\n行書体\n楷書体\n隷書体"
+    },
+    {
+      "type": "image_picker",
+      "id": "font_sample_image",
+      "label": "書体の見本画像",
+      "info": "6書体を並べた画像を推奨"
+    },
+    {
+      "type": "textarea",
+      "id": "fortunes",
+      "label": "希望運気の一覧（1行に1つ・8項目）",
+      "info": "「職人におまかせ」は自動で追加されます",
+      "default": "金運\n仕事運\n健康運\n恋愛運\n家庭運\n対人運\n開運\n厄除け"
+    },
+    {
+      "type": "header",
+      "content": "3本セット"
+    },
+    {
+      "type": "text",
+      "id": "size_jitsuin",
+      "label": "実印のサイズ",
+      "default": "15mm"
+    },
+    {
+      "type": "text",
+      "id": "size_ginkouin",
+      "label": "銀行印のサイズ",
+      "default": "13.5mm"
+    },
+    {
+      "type": "text",
+      "id": "size_mitomein",
+      "label": "認印のサイズ",
+      "default": "12mm"
+    },
+    {
+      "type": "header",
+      "content": "ケース"
+    },
+    {
+      "type": "product",
+      "id": "case_product",
+      "label": "ケース商品",
+      "info": "バリエーションに「素材」と「対応サイズ」（例: 15mm）のオプションを持つ商品。印鑑のサイズに合うものだけを表示します"
+    }
+  ],
+  "presets": [
+    {
+      "name": "印鑑情報入力フォーム（hankolab）"
+    }
+  ]
+}
+{% endschema %}
