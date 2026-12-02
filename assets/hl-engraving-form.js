@@ -4,13 +4,14 @@
  * - 氏名・ふりがなの入力チェックと、Line Item Properties 用の hidden 入力への反映
  * - 彫り方に応じた彫刻文字の自動入力・文字数チェック、横彫りの可否
  * - 希望運気: 最大3つ／「職人におまかせ」との排他選択
- * - ケース: 印鑑のサイズに合うものだけ表示。選んだ場合は印鑑とケースをまとめてカートに追加する
+ * - ケース: 印鑑のサイズに合うものだけ表示。選んだ場合は hl-cart-add.js が印鑑とまとめてカートに追加する
  *
  * 入力チェックはブラウザ標準の制約検証（setCustomValidity）を使う。
  * 入力欄は form 属性で商品フォームに紐づいているため、未入力・不正があると
  * Horizon の「カートに追加」（追従バーを含む）は送信されない。
  */
-import { CartLinesUpdateEvent, CartErrorEvent, StandardEvents } from '@shopify/events';
+import { StandardEvents } from '@shopify/events';
+import { registerCartProvider } from './hl-cart-add.js';
 
 /** 彫り方ごとの文字数と、横彫りを選べる彫り方（docs/plan.md 決定事項18） */
 const RULES = {
@@ -45,9 +46,6 @@ const parseSize = (value) => {
   return Number.isFinite(size) ? size : null;
 };
 
-const createGroupId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-
 class HlEngravingForm extends HTMLElement {
   /** @type {HTMLFormElement | null} */
   form = null;
@@ -56,6 +54,9 @@ class HlEngravingForm extends HTMLElement {
   variantSizes = {};
 
   #abortController = new AbortController();
+
+  /** @type {(() => void) | null} */
+  #unregister = null;
 
   connectedCallback() {
     this.form = /** @type {HTMLFormElement | null} */ (document.getElementById(this.dataset.formId ?? ''));
@@ -66,8 +67,11 @@ class HlEngravingForm extends HTMLElement {
     this.addEventListener('change', this.#onChange, { signal });
     // invalid はバブリングしないためキャプチャで拾い、エラー表示に切り替える
     this.addEventListener('invalid', this.#onInvalid, { capture: true, signal });
-    // Horizon の送信処理（document のキャプチャ）より先に動かすため window のキャプチャで受ける
-    window.addEventListener('submit', this.#onSubmit, { capture: true, signal });
+    this.#unregister = registerCartProvider(this.dataset.formId ?? '', {
+      prepare: this.#prepare,
+      getExtraItems: this.#getExtraItems,
+      onError: this.#onCartError,
+    });
 
     const section = this.closest('.shopify-section');
     section?.addEventListener(StandardEvents.productSelect, this.#onProductSelect, { signal });
@@ -83,6 +87,7 @@ class HlEngravingForm extends HTMLElement {
 
   disconnectedCallback() {
     this.#abortController.abort();
+    this.#unregister?.();
   }
 
   /* ---------------------------------------------------------------- イベント */
@@ -141,6 +146,9 @@ class HlEngravingForm extends HTMLElement {
       case 'fortune-omakase':
         if (stamp) this.#onFortuneChange(stamp, target);
         break;
+      case 'case':
+        this.#notifyOptionsChange();
+        break;
       case 'same-as-user':
         this.#togglePurchaser(!target.checked);
         break;
@@ -171,16 +179,15 @@ class HlEngravingForm extends HTMLElement {
         return;
       }
     }
-    // Horizon の商品フォームが hidden の id を更新した後に読む
-    requestAnimationFrame(() => this.#updateCaseOptions());
+    // Horizon の商品フォームが同じ Promise の後で hidden の id を更新するため、次のタスクで読む
+    setTimeout(() => this.#updateCaseOptions(), 0);
   };
 
-  /** @param {SubmitEvent} event */
-  #onSubmit = (event) => {
-    if (!this.form || event.target !== this.form) return;
+  /* ---------------------------------------------------------------- カート追加（hl-cart-add.js の provider） */
 
-    // 送信直前に hidden 入力を最新にし、このカート追加用のグループ ID を発行する
-    // （Enter キーで送信された場合は change が来ないため、彫刻文字の空白もここで除く）
+  /** 送信直前に hidden 入力を最新にし、このカート追加用のグループ ID を入れる @param {import('./hl-cart-add.js').CartContext} ctx */
+  #prepare = (ctx) => {
+    // Enter キーで送信された場合は change が来ないため、彫刻文字の空白もここで除く
     this.#syncNames();
     for (const stamp of this.#stamps()) {
       this.#syncFortunes(stamp);
@@ -188,17 +195,28 @@ class HlEngravingForm extends HTMLElement {
       if (input) input.value = removeSpaces(input.value);
     }
     const groupInput = this.#output('group');
-    if (groupInput) groupInput.value = createGroupId();
+    if (groupInput) groupInput.value = ctx.groupId;
     this.#showSubmitError('');
     this.#skipEmptyPropertiesOnce();
+  };
 
-    const cases = this.#selectedCases();
-    if (cases.length === 0) return; // ケースなし → Horizon 標準の追加処理に任せる
+  /** 選んだケースを、印鑑本体と同じ数量・同じグループ ID で追加する @param {import('./hl-cart-add.js').CartContext} ctx */
+  #getExtraItems = (ctx) =>
+    this.#selectedCases().map((item) => ({
+      id: Number(item.variantId),
+      quantity: ctx.quantity,
+      properties: {
+        対象の印鑑: item.size ? `${item.label}（${item.size}）` : item.label,
+        _hl_group: ctx.groupId,
+        _hl_addon: 'case',
+      },
+    }));
 
-    // ケースあり → 印鑑とケースを1回のリクエストでまとめて追加する
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    this.#addToCartWithCases(cases, groupInput?.value ?? createGroupId());
+  /** 有料オプションのブロックがあればそちらでエラーを表示する @param {string} message */
+  #onCartError = (message) => {
+    if (document.querySelector(`hl-addon-picker[data-form-id="${this.dataset.formId}"]`)) return false;
+    this.#showSubmitError(message);
+    return true;
   };
 
   /* ---------------------------------------------------------------- 氏名 */
@@ -408,120 +426,39 @@ class HlEngravingForm extends HTMLElement {
       const empty = stamp.querySelector('[data-case-empty]');
       if (empty instanceof HTMLElement) empty.hidden = visibleCount > 0;
     }
+
+    // サイズ変更でケースが「なし」に戻ることがあるため、合計表示に知らせる
+    this.#notifyOptionsChange();
   }
 
-  /** @returns {{ variantId: string, label: string }[]} */
+  /** @returns {{ variantId: string, label: string, size: string, name: string, price: number }[]} */
   #selectedCases() {
     return this.#stamps()
       .map((stamp) => {
         const radio = /** @type {HTMLInputElement | null} */ (stamp.querySelector('input[data-role="case"]:checked'));
-        return { variantId: radio?.value ?? '', label: stamp.dataset.label ?? '' };
+        return {
+          variantId: radio?.value ?? '',
+          label: stamp.dataset.label ?? '',
+          size: stamp.dataset.size ?? '',
+          name: radio?.dataset.name ?? '',
+          price: Number(radio?.dataset.price) || 0,
+        };
       })
       .filter((item) => item.variantId !== '');
   }
 
-  /**
-   * 印鑑（Line Item Properties 付き）とケースを /cart/add.js に一括で送り、
-   * Horizon と同じ CartLinesUpdateEvent を出してカートドロワー・カートアイコンを更新する。
-   * @param {{ variantId: string, label: string }[]} cases
-   * @param {string} groupId
-   */
-  async #addToCartWithCases(cases, groupId) {
-    const form = this.form;
-    if (!form) return;
-    const productForm = /** @type {HTMLElement | null} */ (form.closest('product-form-component'));
-    const eventTarget = productForm ?? form;
+  /** 選択中のケースの1セットあたりの合計金額（最小通貨単位）。有料オプションのブロックが合計表示に使う */
+  getCaseUnitTotal() {
+    return this.#selectedCases().reduce((sum, item) => sum + item.price, 0);
+  }
 
-    const formData = new FormData(form);
-    const variantId = String(formData.get('id') ?? '');
-    const quantity = Number(formData.get('quantity')) || 1;
+  /** 選択中のケースの一覧 */
+  getSelectedCases() {
+    return this.#selectedCases();
+  }
 
-    /** @type {Record<string, string>} */
-    const properties = {};
-    for (const [key, value] of formData.entries()) {
-      const match = key.match(/^properties\[(.+)\]$/);
-      if (match && typeof value === 'string' && value !== '') properties[match[1]] = value;
-    }
-
-    const items = [
-      { id: Number(variantId), quantity, properties },
-      ...cases.map((item) => ({
-        id: Number(item.variantId),
-        quantity,
-        properties: { 対象の印鑑: item.label, _hl_group: groupId, _hl_addon: 'case' },
-      })),
-    ];
-
-    const sectionIds = Array.from(document.querySelectorAll('cart-items-component'))
-      .map((element) => /** @type {HTMLElement} */ (element).dataset.sectionId)
-      .filter(Boolean);
-
-    const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
-    const deferred = CartLinesUpdateEvent.createPromise();
-    eventTarget.dispatchEvent(
-      new CartLinesUpdateEvent({
-        action: 'add',
-        context: 'product',
-        lines: items.map((item) => ({ merchandiseId: String(item.id), quantity: item.quantity })),
-        promise: deferred.promise,
-      })
-    );
-
-    this.setAttribute('aria-busy', 'true');
-
-    try {
-      const response = await fetch(Theme.routes.cart_add_url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ items, sections: sectionIds.join(',') }),
-      });
-      const result = await response.json();
-      const cart = await fetch(`${Theme.routes.cart_url}.js`, { headers: { Accept: 'application/json' } }).then((res) =>
-        res.json()
-      );
-
-      const detail = {
-        items: cart.items,
-        source: 'product-form-component',
-        sourceId: productForm?.id?.toString() ?? '',
-        itemCount: totalQuantity,
-        productId: productForm?.dataset.productId,
-      };
-
-      if (result.status) {
-        const message = result.description || result.message || 'カートに追加できませんでした。';
-        this.#showSubmitError(message);
-        eventTarget.dispatchEvent(
-          new CartErrorEvent({
-            error: result.message || 'Add to cart failed',
-            code: 'INVALID',
-            detail: { description: result.description, errors: result.errors },
-          })
-        );
-        deferred.resolve({
-          cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart),
-          detail: { ...detail, didError: true },
-        });
-        return;
-      }
-
-      deferred.resolve({
-        cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart),
-        detail: { ...detail, sections: result.sections, didError: false },
-      });
-    } catch (error) {
-      console.error(error);
-      deferred.reject(error);
-      this.#showSubmitError('通信エラーのため、カートに追加できませんでした。時間をおいて再度お試しください。');
-      eventTarget.dispatchEvent(
-        new CartErrorEvent({
-          error: error instanceof Error ? error.message : 'Network error during add to cart',
-          code: 'SERVICE_UNAVAILABLE',
-        })
-      );
-    } finally {
-      this.removeAttribute('aria-busy');
-    }
+  #notifyOptionsChange() {
+    this.dispatchEvent(new CustomEvent('hl:options-change', { bubbles: true, detail: { formId: this.dataset.formId } }));
   }
 
   /* ---------------------------------------------------------------- 共通 */
