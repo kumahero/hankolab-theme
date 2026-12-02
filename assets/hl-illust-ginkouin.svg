@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="銀行印のイラスト">
+  <defs>
+    <linearGradient id="horn" x1="0" x2="1">
+      <stop offset="0" stop-color="#1F1A18"/>
+      <stop offset=".45" stop-color="#4A403B"/>
+      <stop offset="1" stop-color="#191514"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#EEF0EC"/>
+  <ellipse cx="128" cy="252" rx="52" ry="9" fill="#000" opacity=".08"/>
+  <rect x="99" y="72" width="58" height="178" rx="10" fill="url(#horn)"/>
+  <ellipse cx="128" cy="76" rx="27" ry="7" fill="#5A4F49"/>
+  <circle cx="128" cy="98" r="4" fill="#C9A45C"/>
+  <g transform="translate(272 150)">
+    <circle r="58" fill="none" stroke="#B7282E" stroke-width="6"/>
+    <g fill="#B7282E" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="44" font-weight="700" text-anchor="middle">
+      <text x="0" y="-6">山</text>
+      <text x="0" y="40">田</text>
+    </g>
+  </g>
+</svg>

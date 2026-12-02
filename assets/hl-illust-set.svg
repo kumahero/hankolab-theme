@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="実印・銀行印・認印の3本セットのイラスト">
+  <defs>
+    <linearGradient id="s-wood" x1="0" x2="1">
+      <stop offset="0" stop-color="#C9A06A"/>
+      <stop offset=".45" stop-color="#E3C495"/>
+      <stop offset="1" stop-color="#B98D57"/>
+    </linearGradient>
+    <linearGradient id="s-black" x1="0" x2="1">
+      <stop offset="0" stop-color="#1F1A18"/>
+      <stop offset=".45" stop-color="#4A403B"/>
+      <stop offset="1" stop-color="#191514"/>
+    </linearGradient>
+    <linearGradient id="s-stripe" x1="0" x2="1">
+      <stop offset="0" stop-color="#CDBFA6"/>
+      <stop offset=".3" stop-color="#F4EEE2"/>
+      <stop offset=".55" stop-color="#8C7B6A"/>
+      <stop offset=".75" stop-color="#E9E0CF"/>
+      <stop offset="1" stop-color="#B9A88F"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#F5EFE4"/>
+  <!-- 印鑑ケース（台座） -->
+  <rect x="58" y="226" width="284" height="34" rx="8" fill="#7A2A2E"/>
+  <rect x="58" y="226" width="284" height="10" rx="5" fill="#94393D"/>
+  <!-- 実印 15mm -->
+  <rect x="96" y="58" width="62" height="176" rx="10" fill="url(#s-wood)"/>
+  <ellipse cx="127" cy="62" rx="29" ry="8" fill="#EBD3AE"/>
+  <circle cx="127" cy="84" r="4" fill="#8A6537"/>
+  <!-- 銀行印 13.5mm -->
+  <rect x="173" y="78" width="56" height="156" rx="10" fill="url(#s-black)"/>
+  <ellipse cx="201" cy="82" rx="26" ry="7" fill="#5A4F49"/>
+  <circle cx="201" cy="102" r="4" fill="#C9A45C"/>
+  <!-- 認印 12mm -->
+  <rect x="244" y="96" width="50" height="138" rx="10" fill="url(#s-stripe)"/>
+  <ellipse cx="269" cy="100" rx="23" ry="6" fill="#F4EEE2"/>
+  <circle cx="269" cy="118" r="4" fill="#B7282E"/>
+  <!-- 印影 -->
+  <g transform="translate(336 64)">
+    <circle r="26" fill="none" stroke="#B7282E" stroke-width="3.5"/>
+    <g fill="#B7282E" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="19" font-weight="700" text-anchor="middle">
+      <text x="0" y="-2">山</text>
+      <text x="0" y="18">田</text>
+    </g>
+  </g>
+</svg>

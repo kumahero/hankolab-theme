@@ -1,0 +1,659 @@
+{%- comment -%}
+  hankolab: トップページ「用途から選ぶ」セクション
+  実印・銀行印・認印・3本セットなどのカードを並べる。
+  スマホでは「横長カード 1列」または「2列」、PC では 2〜4 列を選べる。
+{%- endcomment -%}
+
+{%- liquid
+  assign has_header = false
+  if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.description != blank
+    assign has_header = true
+  endif
+
+  assign columns_pc = section.settings.columns_desktop | default: 4
+  if section.settings.mobile_layout == 'grid'
+    assign media_sizes = '(min-width: 750px) calc(100vw / ' | append: columns_pc | append: '), 50vw'
+  else
+    assign media_sizes = '(min-width: 750px) calc(100vw / ' | append: columns_pc | append: '), 40vw'
+  endif
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+-%}
+
+{%- if has_header or section.blocks.size > 0 -%}
+  <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+  <div
+    class="section section--page-width spacing-style hl-usage{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+    style="
+      {% render 'spacing-style', settings: section.settings %}
+      --hl-heading-size-sp: {{ section.settings.heading_size_mobile | default: 24 }}px;
+      --hl-heading-size-pc: {{ section.settings.heading_size_desktop | default: 32 }}px;
+      --hl-title-size-sp: {{ section.settings.title_size_mobile | default: 17 }}px;
+      --hl-title-size-pc: {{ section.settings.title_size_desktop | default: 20 }}px;
+      --hl-text-size-sp: {{ section.settings.text_size_mobile | default: 15 }}px;
+      --hl-text-size-pc: {{ section.settings.text_size_desktop | default: 15 }}px;
+      --hl-columns-pc: {{ columns_pc }};
+      {% if section.settings.card_background_color != blank %}--hl-card-bg: {{ section.settings.card_background_color }};{% endif %}
+      {% if section.settings.accent_color != blank %}--hl-accent: {{ section.settings.accent_color }};{% endif %}
+    "
+  >
+    <div class="hl-usage__inner">
+      {%- if has_header -%}
+        <header class="hl-usage__header">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="hl-usage__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="hl-usage__heading">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.description != blank -%}
+            <div class="hl-usage__description">{{ section.settings.description }}</div>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="hl-usage__grid hl-usage__grid--{{ section.settings.mobile_layout }}" role="list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign card_product = block.settings.product
+              assign card_url = block.settings.link
+              if card_url == blank and card_product != blank
+                assign card_url = card_product.url
+              endif
+
+              assign card_title = block.settings.title
+              if card_title == blank and card_product != blank
+                assign card_title = card_product.title
+              endif
+            -%}
+            <li class="hl-usage__item" {{ block.shopify_attributes }}>
+              <article class="hl-usage-card{% if card_url != blank %} hl-usage-card--linked{% endif %}">
+                {%- render 'hl-card-media',
+                  image_desktop: block.settings.image_desktop,
+                  image_mobile: block.settings.image_mobile,
+                  illustration: block.settings.illustration,
+                  alt: card_title,
+                  sizes: media_sizes,
+                  class: 'hl-usage-card__media'
+                -%}
+
+                <div class="hl-usage-card__body">
+                  {%- if block.settings.label != blank -%}
+                    <p class="hl-usage-card__label">{{ block.settings.label | escape }}</p>
+                  {%- endif -%}
+
+                  {%- if card_title != blank -%}
+                    <h3 class="hl-usage-card__title">
+                      {%- if card_url != blank -%}
+                        <a href="{{ card_url }}" class="hl-usage-card__link">{{ card_title | escape }}</a>
+                      {%- else -%}
+                        {{ card_title | escape }}
+                      {%- endif -%}
+                    </h3>
+                  {%- endif -%}
+
+                  {%- if block.settings.text != blank -%}
+                    <div class="hl-usage-card__text">{{ block.settings.text }}</div>
+                  {%- endif -%}
+
+                  {%- if card_product != blank -%}
+                    <p class="hl-usage-card__price">
+                      {{- card_product.price_min | money -}}
+                      {%- if card_product.price_varies %}〜{% endif -%}
+                      <span class="hl-usage-card__tax">（税込）</span>
+                    </p>
+                  {%- elsif block.settings.price_text != blank -%}
+                    <p class="hl-usage-card__price">{{ block.settings.price_text | escape }}</p>
+                  {%- endif -%}
+
+                  {%- if card_url != blank and block.settings.button_label != blank -%}
+                    <span class="hl-usage-card__cta" aria-hidden="true">
+                      {{- block.settings.button_label | escape -}}
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    </span>
+                  {%- endif -%}
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: 用途から選ぶ（モバイルファースト: 375px 基準） */
+  .hl-usage {
+    --hl-card-bg: rgb(var(--color-foreground-rgb) / 0.03);
+    --hl-accent: #b7282e;
+  }
+
+  .hl-usage__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hl-usage__header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .hl-usage__eyebrow {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .hl-usage__heading {
+    margin: 0;
+    font-size: var(--hl-heading-size-sp);
+    line-height: 1.4;
+  }
+
+  .hl-usage__description {
+    font-size: var(--hl-text-size-sp);
+    line-height: 1.8;
+  }
+
+  .hl-usage__description > * {
+    margin: 0;
+  }
+
+  .hl-usage__grid {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hl-usage__grid--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hl-usage-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--hl-card-bg);
+  }
+
+  /* スマホ: 横長カード（画像 40% ＋ テキスト） */
+  .hl-usage__grid--list .hl-usage-card {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .hl-usage__grid--list .hl-usage-card__media {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 120px;
+  }
+
+  .hl-usage__grid--list .hl-usage-card:not(:has(.hl-card-media)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hl-usage-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+
+  .hl-usage-card__label {
+    align-self: flex-start;
+    margin: 0;
+    padding: 2px 8px;
+    border: 1px solid var(--hl-accent);
+    border-radius: 999px;
+    color: var(--hl-accent);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .hl-usage-card__title {
+    margin: 0;
+    font-size: var(--hl-title-size-sp);
+    line-height: 1.4;
+  }
+
+  .hl-usage-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* カード全体をタップ領域にする */
+  .hl-usage-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .hl-usage-card__link:focus-visible {
+    outline: none;
+  }
+
+  .hl-usage-card:has(.hl-usage-card__link:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .hl-usage-card__text {
+    font-size: var(--hl-text-size-sp);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-usage-card__text > * {
+    margin: 0;
+  }
+
+  .hl-usage-card__price {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .hl-usage-card__tax {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .hl-usage-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: auto;
+    color: var(--hl-accent);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .hl-usage-card__cta svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 2列表示のときはカード内の文字を少し詰める */
+  .hl-usage__grid--grid .hl-usage-card__body {
+    padding: 12px;
+  }
+
+  @media (hover: hover) {
+    .hl-usage-card--linked {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hl-usage-card--linked:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hl-usage-card--linked,
+    .hl-usage-card--linked:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* タブレット以上: 縦型カードのグリッド */
+  @media screen and (min-width: 750px) {
+    .hl-usage__inner {
+      gap: 40px;
+    }
+
+    .hl-usage__heading {
+      font-size: var(--hl-heading-size-pc);
+    }
+
+    .hl-usage__description,
+    .hl-usage-card__text {
+      font-size: var(--hl-text-size-pc);
+    }
+
+    .hl-usage__grid,
+    .hl-usage__grid--list,
+    .hl-usage__grid--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .hl-usage__grid--list .hl-usage-card {
+      display: flex;
+    }
+
+    .hl-usage__grid--list .hl-usage-card__media {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
+
+    .hl-usage-card__body,
+    .hl-usage__grid--grid .hl-usage-card__body {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .hl-usage-card__title {
+      font-size: var(--hl-title-size-pc);
+    }
+  }
+
+  /* PC: 設定した列数 */
+  @media screen and (min-width: 990px) {
+    .hl-usage__grid,
+    .hl-usage__grid--list,
+    .hl-usage__grid--grid {
+      grid-template-columns: repeat(var(--hl-columns-pc), minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "用途から選ぶ（hankolab）",
+  "tag": "section",
+  "class": "hl-usage-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "見出し"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "見出しの上の小さな文字",
+      "default": "BY PURPOSE"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "見出し",
+      "default": "用途から選ぶ"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "説明文",
+      "default": "<p>はじめての方も、用途に合わせて最適な印鑑をお選びいただけます。</p>"
+    },
+    {
+      "type": "header",
+      "content": "レイアウト"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "スマホの並べ方",
+      "options": [
+        { "value": "list", "label": "横長カード（1列）" },
+        { "value": "grid", "label": "2列" }
+      ],
+      "default": "list"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "PC の列数",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "文字サイズ（スマホ）"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "見出し",
+      "min": 18,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "カードのタイトル",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "本文",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "文字サイズ（PC）"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "見出し",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "label": "カードのタイトル",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "label": "本文",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "配色"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "背景色",
+      "info": "空欄の場合はテーマの背景色になります。文字色は背景に合わせて自動で調整されます。"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "カードの背景色"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "アクセント色（ラベル・リンク）",
+      "default": "#B7282E"
+    },
+    {
+      "type": "header",
+      "content": "余白"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "上",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "下",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "カード",
+      "settings": [
+        {
+          "type": "header",
+          "content": "画像"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "画像（PC）",
+          "info": "推奨: 横 1200px 以上・比率 4:3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "画像（スマホ）",
+          "info": "空欄の場合は PC 用の画像を使います"
+        },
+        {
+          "type": "select",
+          "id": "illustration",
+          "label": "画像がないときのイラスト",
+          "options": [
+            { "value": "jitsuin", "label": "実印" },
+            { "value": "ginkouin", "label": "銀行印" },
+            { "value": "mitomein", "label": "認印" },
+            { "value": "set", "label": "3本セット" },
+            { "value": "none", "label": "表示しない" }
+          ],
+          "default": "jitsuin"
+        },
+        {
+          "type": "header",
+          "content": "内容"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "商品",
+          "info": "選ぶと、価格（税込）とリンク先が自動で設定されます"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "ラベル",
+          "info": "例: 人気No.1"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "タイトル",
+          "info": "空欄の場合は商品名を表示します"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "説明文"
+        },
+        {
+          "type": "text",
+          "id": "price_text",
+          "label": "価格の表示（商品を選ばない場合）",
+          "info": "例: 5,500円〜（税込）"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "リンク先",
+          "info": "空欄の場合は商品ページへリンクします"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "リンクの文言",
+          "default": "詳しく見る"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "用途から選ぶ（hankolab）",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "illustration": "jitsuin",
+            "label": "役所に登録",
+            "title": "実印",
+            "text": "<p>不動産の契約や公正証書など、人生の大切な場面で使う印鑑です。</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "illustration": "ginkouin",
+            "label": "金融機関に登録",
+            "title": "銀行印",
+            "text": "<p>口座の開設や引き出しに使う印鑑です。お子さまの口座にも。</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "illustration": "mitomein",
+            "label": "毎日使える",
+            "title": "認印",
+            "text": "<p>宅配便の受け取りや書類の確認など、日常で使う印鑑です。</p>"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "illustration": "set",
+            "label": "おすすめ",
+            "title": "個人用3本セット",
+            "text": "<p>実印・銀行印・認印をまとめて。素材は1本ずつ選べます。</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

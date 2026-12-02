@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="出産祝いのイラスト">
+  <defs>
+    <g id="foot">
+      <ellipse cx="0" cy="0" rx="22" ry="34" />
+      <circle cx="-15" cy="-44" r="7"/>
+      <circle cx="-3" cy="-49" r="6"/>
+      <circle cx="8" cy="-47" r="5.5"/>
+      <circle cx="17" cy="-41" r="5"/>
+      <circle cx="23" cy="-33" r="4.5"/>
+    </g>
+    <path id="star" d="M0-10 2.9-3.1 10-3.1 4.3 1.2 6.4 8.1 0 4 -6.4 8.1 -4.3 1.2 -10-3.1 -2.9-3.1Z"/>
+  </defs>
+  <rect width="400" height="300" fill="#F8EEEA"/>
+  <circle cx="150" cy="160" r="104" fill="#F3DCD5"/>
+  <g fill="#E9A9A0">
+    <use href="#foot" transform="translate(116 182) rotate(-12)"/>
+    <use href="#foot" transform="translate(186 150) rotate(10) scale(-1 1)"/>
+  </g>
+  <g fill="#E3C27A">
+    <use href="#star" transform="translate(64 62) scale(1.2)"/>
+    <use href="#star" transform="translate(252 58)"/>
+    <use href="#star" transform="translate(240 250) scale(.8)"/>
+  </g>
+  <!-- 銀行印の印影（名のみ・横彫りのイメージ） -->
+  <g transform="translate(310 168)">
+    <circle r="48" fill="#FFFFFF" opacity=".55"/>
+    <circle r="44" fill="none" stroke="#B7282E" stroke-width="5"/>
+    <g fill="#B7282E" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="34" font-weight="700" text-anchor="middle">
+      <text x="16" y="12">結</text>
+      <text x="-17" y="12">花</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="認印のイラスト">
+  <defs>
+    <linearGradient id="white-horn" x1="0" x2="1">
+      <stop offset="0" stop-color="#E4DCCB"/>
+      <stop offset=".45" stop-color="#FBF8F1"/>
+      <stop offset="1" stop-color="#D8CEBA"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#F3EEE8"/>
+  <ellipse cx="128" cy="252" rx="48" ry="8" fill="#000" opacity=".08"/>
+  <rect x="102" y="86" width="52" height="164" rx="10" fill="url(#white-horn)" stroke="#CFC4AE" stroke-width="1.5"/>
+  <ellipse cx="128" cy="90" rx="24" ry="6" fill="#FFFDF8" stroke="#CFC4AE" stroke-width="1.5"/>
+  <circle cx="128" cy="110" r="4" fill="#B7282E"/>
+  <g transform="translate(272 150)">
+    <circle r="50" fill="none" stroke="#B7282E" stroke-width="5"/>
+    <g fill="#B7282E" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="38" font-weight="700" text-anchor="middle">
+      <text x="0" y="-4">山</text>
+      <text x="0" y="36">田</text>
+    </g>
+  </g>
+</svg>
