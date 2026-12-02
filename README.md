@@ -12,7 +12,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 機能 | 状態 | 主なファイル | プルリクエスト |
 |---|---|---|---|
 | トップ「用途から選ぶ」「お祝いから選ぶ」 | ✅ 完了 | `sections/hl-usage-picker.liquid`、`sections/hl-scene-picker.liquid` | [#1](https://github.com/kumahero/hankolab-theme/pull/1) |
-| 印鑑情報入力フォーム（単品・3本セット） | 🔍 レビュー中 | `blocks/hl-engraving-form.liquid`、`assets/hl-engraving-form.js` | [#2](https://github.com/kumahero/hankolab-theme/pull/2) |
+| 印鑑情報入力フォーム（単品・3本セット） | ✅ 完了 | `blocks/hl-engraving-form.liquid`、`assets/hl-engraving-form.js` | [#2](https://github.com/kumahero/hankolab-theme/pull/2) |
 | ケース・朱肉の追加料金のリアルタイム計算 | 📝 予定 | `blocks/hl-addon-picker.liquid` | — |
 | カートでの彫刻内容の修正 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
 | ギフト包装・熨斗（カートページ） | 📝 予定 | `blocks/hl-gift-wrap.liquid` | — |
