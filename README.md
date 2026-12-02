@@ -1,0 +1,64 @@
+# hankolab-theme
+
+国内向けオンライン限定の **印鑑専門店** を想定した Shopify テーマです（ポートフォリオ）。
+Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わず**、テーマの Liquid / JavaScript と Line Item Properties だけで、印鑑ならではの注文フローを実装しています。
+
+- 商品: 実印・銀行印・認印・個人用3本セット
+- 素材: 本柘・黒水牛・白水牛・縞水牛
+- 対象: スマホからの購入が中心の日本の個人客（税込表記・姓→名の順・特定商取引法に配慮）
+
+## 機能
+
+| 機能 | 状態 | 主なファイル | プルリクエスト |
+|---|---|---|---|
+| トップ「用途から選ぶ」「お祝いから選ぶ」 | ✅ 完了 | `sections/hl-usage-picker.liquid`、`sections/hl-scene-picker.liquid` | [#1](https://github.com/kumahero/hankolab-theme/pull/1) |
+| 印鑑情報入力フォーム（単品・3本セット） | 🔍 レビュー中 | `blocks/hl-engraving-form.liquid`、`assets/hl-engraving-form.js` | [#2](https://github.com/kumahero/hankolab-theme/pull/2) |
+| ケース・朱肉の追加料金のリアルタイム計算 | 📝 予定 | `blocks/hl-addon-picker.liquid` | — |
+| カートでの彫刻内容の修正 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
+| ギフト包装・熨斗（カートページ） | 📝 予定 | `blocks/hl-gift-wrap.liquid` | — |
+| 商品ページの素材比較表 | 📝 予定 | `blocks/hl-material-compare.liquid` | — |
+
+### 実装の見どころ
+
+- **アプリなしの注文カスタマイズ**: 彫刻文字・書体・希望運気などを Line Item Properties で注文に残す。3本セットは1本ごとに指定できる。
+- **入力チェック**: ブラウザ標準の制約検証（`setCustomValidity`）を使い、Horizon のコードを書き換えずに、不正な入力ではカートに追加されないようにした。
+- **追加料金の扱い**: Properties では価格を変えられないため、ケースなどは別商品として印鑑と一緒に `/cart/add.js` で一括追加し、非表示の `_hl_group`（UUID）で結びつける。
+- **ノーコード編集**: 文言・画像・配色・余白・PC/スマホ別の画像と文字サイズを、すべてテーマエディタから変更できる。画像が未設定でも、同梱のイラスト（SVG）で崩れない。
+- **モバイルファースト**: 幅 375px を基準に CSS を設計。タップ領域 44px 以上、入力欄 16px 以上。
+
+## ディレクトリ
+
+Horizon 標準のファイルは極力変更せず、追加したファイルには接頭辞 `hl-` を付けています。
+
+```
+sections/hl-*.liquid   カスタムセクション
+blocks/hl-*.liquid     カスタムブロック
+snippets/hl-*.liquid   カスタムスニペット
+assets/hl-*            JS・イラスト（SVG）
+docs/plan.md           実装計画と決定事項
+CLAUDE.md              開発ルール（AI エージェント向けを兼ねる）
+.claude/skills/        セクション構築・スマホ UI 最適化の作業手順
+```
+
+## 開発の進め方
+
+機能ごとにブランチを切り、プルリクエストで説明・確認結果を残してから `main` にマージしています。開発の流れは [プルリクエスト一覧](https://github.com/kumahero/hankolab-theme/pulls?q=is%3Apr) から追えます。
+
+- ブランチ: `feature/…`・`fix/…`・`docs/…` など
+- コミット: `feat: …`・`fix: …`・`docs: …` ＋ 日本語の要約
+- 詳細: [CLAUDE.md の「Git・ブランチ運用」](CLAUDE.md)
+
+設計の判断と経緯は [docs/plan.md](docs/plan.md) にまとめています。
+
+## ローカル開発
+
+[Shopify CLI](https://shopify.dev/docs/api/shopify-cli) が必要です。
+
+```bash
+shopify theme dev      # ローカルでプレビュー
+shopify theme check    # Liquid・スキーマのチェック
+```
+
+## ベースのテーマ
+
+[Horizon](https://themes.shopify.com/themes/horizon) by Shopify
