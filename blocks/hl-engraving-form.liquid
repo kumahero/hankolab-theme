@@ -10,22 +10,10 @@
 
 {%- liquid
   assign product = closest.product
-  assign seal_type = block.settings.seal_type
-  if seal_type == 'auto'
-    assign seal_type = blank
-    for tag in product.tags
-      case tag
-        when 'hl-jitsuin'
-          assign seal_type = 'jitsuin'
-        when 'hl-ginkouin'
-          assign seal_type = 'ginkouin'
-        when 'hl-mitomein'
-          assign seal_type = 'mitomein'
-        when 'hl-set'
-          assign seal_type = 'set'
-      endcase
-    endfor
-  endif
+-%}
+{%- capture seal_type -%}{% render 'hl-seal-type', product: product, setting: block.settings.seal_type %}{%- endcapture -%}
+{%- liquid
+  assign seal_type = seal_type | strip
 
   if seal_type == 'set'
     assign stamp_keys = 'jitsuin,ginkouin,mitomein' | split: ','
@@ -177,9 +165,12 @@
             assign size_text = block.settings.size_mitomein
         endcase
 
+        comment
+          3本セットは「【実印】彫刻文字」のように印鑑名を先頭に付け、カート・注文詳細で3本の指定内容が混ざらないようにする
+        endcomment
         assign prefix = ''
         if seal_type == 'set'
-          assign prefix = stamp_label | append: '_'
+          assign prefix = '【' | append: stamp_label | append: '】'
         else
           assign size_text = ''
         endif
@@ -198,6 +189,10 @@
             彫刻内容
           {%- endif -%}
         </legend>
+
+        {%- if seal_type == 'set' and size_text != blank -%}
+          <input type="hidden" form="{{ form_id }}" name="properties[{{ prefix }}サイズ]" value="{{ size_text | escape }}">
+        {%- endif -%}
 
         {%- comment -%} 書体 {%- endcomment -%}
         <div class="hl-engrave__field" role="radiogroup" aria-labelledby="{{ sid }}-font-label">
@@ -322,6 +317,8 @@
                     name="{{ sid }}-case"
                     value="{{ variant.id }}"
                     data-role="case"
+                    data-price="{{ variant.price }}"
+                    data-name="{{ case_name | escape }}"
                     {% unless variant.available %}disabled{% endunless %}
                   >
                   <span class="hl-engrave__case-name">

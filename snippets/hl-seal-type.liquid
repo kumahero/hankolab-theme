@@ -1,0 +1,31 @@
+{%- doc -%}
+  hankolab: 商品の印鑑の種類を出力する（jitsuin / ginkouin / mitomein / set、該当なしは空）。
+  setting が 'auto' または空の場合は、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set で判定する。
+
+  @param {product} product - 対象の商品
+  @param {string} [setting] - ブロック設定の値（'auto' / 'jitsuin' / 'ginkouin' / 'mitomein' / 'set'）
+
+  @example
+  {%- capture seal_type -%}{% render 'hl-seal-type', product: product, setting: block.settings.seal_type %}{%- endcapture -%}
+{%- enddoc -%}
+
+{%- liquid
+  assign result = ''
+  if setting != blank and setting != 'auto'
+    assign result = setting
+  elsif product != blank
+    for tag in product.tags
+      case tag
+        when 'hl-jitsuin'
+          assign result = 'jitsuin'
+        when 'hl-ginkouin'
+          assign result = 'ginkouin'
+        when 'hl-mitomein'
+          assign result = 'mitomein'
+        when 'hl-set'
+          assign result = 'set'
+      endcase
+    endfor
+  endif
+  echo result
+-%}
