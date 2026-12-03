@@ -368,3 +368,32 @@ export const cartSectionIds = () =>
         .filter(Boolean)
     )
   );
+
+/** カートの変更結果を読み上げる領域（ページに1つ）に文言を入れる @param {string} message */
+export function announce(message) {
+  let region = document.getElementById('hl-edit-live');
+  if (!region) {
+    region = document.createElement('p');
+    region.id = 'hl-edit-live';
+    region.className = 'visually-hidden';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+    document.body.append(region);
+  }
+  region.textContent = '';
+  // 同じ文言でも読み上げられるよう、少し間をおいて入れる
+  setTimeout(() => {
+    if (region) region.textContent = message;
+  }, 100);
+}
+
+/** JSON で送受信する（Cart Ajax API 用） */
+export const fetchJson = async (/** @type {string} */ url, /** @type {RequestInit} */ init = {}) => {
+  const response = await fetch(url, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers ?? {}) },
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, data };
+};
+
