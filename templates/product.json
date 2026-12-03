@@ -330,12 +330,80 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "hl_material_compare": {
+              "type": "hl-material-compare",
+              "settings": {
+                "display_style": "collapsible_closed",
+                "layout": "auto"
+              },
+              "blocks": {
+                "material_1": {
+                  "type": "_hl-material-compare-item",
+                  "static": true,
+                  "settings": {
+                    "name": "本柘",
+                    "color": "#D9B77A",
+                    "catch": "きめ細かく粘りのある木材。軽く、手になじみます。",
+                    "value_1": "3",
+                    "value_2": "3",
+                    "value_3": "お手頃",
+                    "value_4": "認印・はじめての1本"
+                  }
+                },
+                "material_2": {
+                  "type": "_hl-material-compare-item",
+                  "static": true,
+                  "settings": {
+                    "name": "黒水牛",
+                    "color": "#2B2B2B",
+                    "badge": "定番",
+                    "catch": "粘りがあり欠けにくい、落ち着いた黒色の印材。",
+                    "value_1": "4",
+                    "value_2": "4",
+                    "value_3": "標準",
+                    "value_4": "実印・銀行印"
+                  }
+                },
+                "material_3": {
+                  "type": "_hl-material-compare-item",
+                  "static": true,
+                  "settings": {
+                    "name": "白水牛",
+                    "color": "#F1ECE0",
+                    "catch": "半透明の上品な乳白色。模様の少ないものほど希少です。",
+                    "value_1": "4",
+                    "value_2": "5",
+                    "value_3": "高め",
+                    "value_4": "実印・贈り物"
+                  }
+                },
+                "material_4": {
+                  "type": "_hl-material-compare-item",
+                  "static": true,
+                  "settings": {
+                    "name": "縞水牛",
+                    "color": "#CFC6B4",
+                    "catch": "白地に入る縞模様が1本ずつ異なる、個性のある印材。",
+                    "value_1": "4",
+                    "value_2": "4",
+                    "value_3": "やや高め",
+                    "value_4": "銀行印・贈り物"
+                  }
+                },
+                "material_5": {
+                  "type": "_hl-material-compare-item",
+                  "static": true,
+                  "settings": {}
+                }
+              }
             }
           },
           "block_order": [
             "group_icgrde",
             "divider_VJhene",
             "variant_picker_R3rGDr",
+            "hl_material_compare",
             "hl_engraving_form",
             "hl_addon_picker",
             "buy_buttons_eYQEYi",
