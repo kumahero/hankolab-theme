@@ -224,9 +224,9 @@
                 "intro": "<p>ご入力内容をもとに、職人が一本ずつ手作業で仕上げます。</p>",
                 "fonts": "印相体\n篆書体\n古印体\n行書体\n楷書体\n隷書体",
                 "fortunes": "金運\n仕事運\n健康運\n恋愛運\n家庭運\n対人運\n開運\n厄除け",
-                "size_jitsuin": "15mm",
+                "size_jitsuin": "15.0mm",
                 "size_ginkouin": "13.5mm",
-                "size_mitomein": "12mm",
+                "size_mitomein": "12.0mm",
                 "case_product": "inkan-case"
               },
               "blocks": {}
