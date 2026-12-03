@@ -1,0 +1,2 @@
+# Shopify の商品インポートは LF 改行を指定しているため、Windows でも改行を変換しない
+docs/products-import.csv text eol=lf

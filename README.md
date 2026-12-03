@@ -36,6 +36,7 @@ blocks/hl-*.liquid     カスタムブロック
 snippets/hl-*.liquid   カスタムスニペット
 assets/hl-*            JS・イラスト（SVG）
 docs/plan.md           実装計画と決定事項
+docs/products-import.* 商品の一括登録用 CSV と手順（テーマには含まれない）
 CLAUDE.md              開発ルール（AI エージェント向けを兼ねる）
 .claude/skills/        セクション構築・スマホ UI 最適化の作業手順
 ```
