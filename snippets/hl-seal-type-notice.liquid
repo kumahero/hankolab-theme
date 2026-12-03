@@ -1,0 +1,54 @@
+{%- doc -%}
+  hankolab: テーマエディタだけに出す「この商品には表示されません」の案内。
+  印鑑の種類を判定できなかった理由を確かめられるよう、Liquid から見えている商品名・タグ・商品タイプも表示する。
+  判定のルールは snippets/hl-seal-type.liquid。
+
+  @param {string} label - ブロックの名前（例: 印鑑情報入力フォーム）
+  @param {product} [product] - 対象の商品
+
+  @example
+  {% render 'hl-seal-type-notice', label: '印鑑情報入力フォーム', product: product %}
+{%- enddoc -%}
+<p>
+  {{ label }}: この商品には表示されません。<br>
+  商品にタグ（hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set）を付けるか、ブロック設定の「印鑑の種類」を選んでください。
+</p>
+{%- if product != blank -%}
+  <dl class="hl-seal-notice">
+    <dt>判定に使った商品</dt>
+    <dd>{{ product.title | escape }}（{{ product.handle | escape }}）</dd>
+    <dt>タグ</dt>
+    <dd>
+      {%- if product.tags.size > 0 -%}
+        {%- for tag in product.tags -%}<code>{{ tag | escape }}</code>{%- unless forloop.last -%}、{%- endunless -%}{%- endfor -%}
+      {%- else -%}
+        （なし）
+      {%- endif -%}
+    </dd>
+    <dt>商品タイプ</dt>
+    <dd>{{ product.type | escape | default: '（なし）' }}</dd>
+  </dl>
+  <p>タグを付けたのに表示されない場合は、上のタグの表記（全角・別の記号など）と、テーマエディタ上部で選んでいるプレビューの商品をご確認ください。</p>
+{%- else -%}
+  <p>この場所では商品を読み込めませんでした。テーマエディタ上部で、プレビューする商品を選んでください。</p>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: テーマエディタだけに出す判定の案内 */
+  .hl-seal-notice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 8px 0;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-seal-notice dt {
+    font-weight: 600;
+  }
+
+  .hl-seal-notice dd {
+    margin: 0;
+  }
+{% endstylesheet %}

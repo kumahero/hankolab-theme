@@ -138,10 +138,7 @@
   <script src="{{ 'hl-addon-picker.js' | asset_url }}" type="module" fetchpriority="low"></script>
 {%- elsif request.design_mode -%}
   <div class="hl-addon hl-addon--notice" {{ block.shopify_attributes }}>
-    <p>
-      有料オプション・合計表示: この商品には表示されません。<br>
-      商品にタグ（hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set）を付けるか、ブロック設定の「印鑑の種類」を選んでください。
-    </p>
+    {%- render 'hl-seal-type-notice', label: '有料オプション・合計表示', product: product -%}
   </div>
 {%- endif -%}
 
@@ -322,7 +319,7 @@
       "type": "select",
       "id": "seal_type",
       "label": "表示する商品",
-      "info": "「自動」の場合、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set が付いた印鑑の商品だけに表示します。",
+      "info": "「自動」の場合、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set（全角・大文字でも可）、なければ商品タイプ（実印・銀行印・認印・印鑑セット）で判定し、印鑑の商品だけに表示します。",
       "options": [
         { "value": "auto", "label": "自動（商品タグで判定）" },
         { "value": "jitsuin", "label": "常に表示（実印として）" },
