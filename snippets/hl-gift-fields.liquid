@@ -1,0 +1,243 @@
+{%- doc -%}
+  hankolab: 熨斗（のし）の入力欄（熨斗の有無／表書き／名入れ／のしの掛け方）。
+  商品ページの有料オプション（blocks/hl-addon-picker.liquid）と、カートでのギフト包装の追加・内容変更
+  （blocks/hl-gift-wrap.liquid・snippets/hl-engraving-edit.liquid）で共通。
+  表示の切り替えと入力チェックは assets/hl-engraving.js の syncNoshiFields などが data-role を目印に行う。
+  親要素に class="hl-addon" を付けて使う（配色の変数と文字サイズ）。
+
+  @param {string} uid - 入力欄の ID の接頭辞（ページ内で一意）
+  @param {string[]} omote_options - 表書きの選択肢（「その他（自由入力）」は自動で追加）
+  @param {string} [form_id] - 入力欄を紐づける form の ID（商品フォームの外に置く場合）
+  @param {string} [noshi] - 熨斗の有無（あり / なし）
+  @param {string} [omote] - 表書き
+  @param {string} [noshi_name] - 名入れ
+  @param {string} [noshi_type] - のしの掛け方（内のし / 外のし）
+
+  @example
+  {% render 'hl-gift-fields', uid: uid, omote_options: omote_options, form_id: form_id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign noshi_on = false
+  if noshi == 'あり'
+    assign noshi_on = true
+  endif
+
+  comment
+    表書きが選択肢にない場合は「その他（自由入力）」に入れる
+  endcomment
+  assign omote_value = omote | strip
+  assign omote_in_options = false
+  for option in omote_options
+    assign option_name = option | strip
+    if option_name != blank and option_name == omote_value
+      assign omote_in_options = true
+    endif
+  endfor
+  assign custom_on = false
+  if noshi_on and omote_value != blank and omote_in_options == false
+    assign custom_on = true
+  endif
+
+  assign selected_type = '内のし'
+  if noshi_type == '外のし'
+    assign selected_type = '外のし'
+  endif
+-%}
+
+{%- capture form_attr -%}{% if form_id != blank %} form="{{ form_id }}"{% endif %}{%- endcapture -%}
+
+<div class="hl-addon__field">
+  <p class="hl-addon__label" id="{{ uid }}-noshi-label">熨斗（のし）</p>
+  <div class="hl-addon__pills" role="radiogroup" aria-labelledby="{{ uid }}-noshi-label">
+    <label class="hl-addon__pill">
+      <input type="radio" name="{{ uid }}-noshi" value="なし" data-role="noshi" {% unless noshi_on %}checked{% endunless %}>
+      <span>なし</span>
+    </label>
+    <label class="hl-addon__pill">
+      <input type="radio" name="{{ uid }}-noshi" value="あり" data-role="noshi" {% if noshi_on %}checked{% endif %}>
+      <span>あり</span>
+    </label>
+  </div>
+</div>
+
+<div class="hl-addon__noshi-fields" data-noshi-fields {% unless noshi_on %}hidden{% endunless %}>
+  <div class="hl-addon__field">
+    <label for="{{ uid }}-omote">表書き</label>
+    <select id="{{ uid }}-omote"{{ form_attr }} data-role="omote" {% unless noshi_on %}disabled{% endunless %}>
+      {%- for option in omote_options -%}
+        {%- assign option_name = option | strip -%}
+        {%- if option_name != blank -%}
+          <option value="{{ option_name | escape }}" {% if option_name == omote_value %}selected{% endif %}>
+            {{- option_name | escape -}}
+          </option>
+        {%- endif -%}
+      {%- endfor -%}
+      <option value="__custom" {% if custom_on %}selected{% endif %}>その他（自由入力）</option>
+    </select>
+  </div>
+  <div class="hl-addon__field" data-omote-custom-field {% unless custom_on %}hidden{% endunless %}>
+    <label for="{{ uid }}-omote-custom">表書き（自由入力）<span class="hl-addon__req">必須</span></label>
+    <input
+      id="{{ uid }}-omote-custom"
+      type="text"
+      {{- form_attr }}
+      data-role="omote-custom"
+      maxlength="10"
+      {% if custom_on %}value="{{ omote_value | escape }}"{% endif %}
+      required
+      {% unless custom_on %}disabled{% endunless %}
+      aria-describedby="{{ uid }}-omote-custom-error"
+    >
+    <p class="hl-addon__error" id="{{ uid }}-omote-custom-error" data-error hidden></p>
+  </div>
+  <div class="hl-addon__field">
+    <label for="{{ uid }}-noshi-name">名入れ<span class="hl-addon__note">（贈り主のお名前・任意）</span></label>
+    <input
+      id="{{ uid }}-noshi-name"
+      type="text"
+      {{- form_attr }}
+      data-role="noshi-name"
+      maxlength="20"
+      placeholder="例: 山田一郎"
+      {% if noshi_name != blank %}value="{{ noshi_name | escape }}"{% endif %}
+      {% unless noshi_on %}disabled{% endunless %}
+    >
+  </div>
+  <div class="hl-addon__field">
+    <p class="hl-addon__label" id="{{ uid }}-noshi-type-label">のしの掛け方</p>
+    <div class="hl-addon__pills" role="radiogroup" aria-labelledby="{{ uid }}-noshi-type-label">
+      <label class="hl-addon__pill">
+        <input type="radio" name="{{ uid }}-noshi-type" value="内のし" data-role="noshi-type" {% if selected_type == '内のし' %}checked{% endif %}>
+        <span>内のし</span>
+      </label>
+      <label class="hl-addon__pill">
+        <input type="radio" name="{{ uid }}-noshi-type" value="外のし" data-role="noshi-type" {% if selected_type == '外のし' %}checked{% endif %}>
+        <span>外のし</span>
+      </label>
+    </div>
+    <p class="hl-addon__hint">内のし: 包装紙の内側に掛けます（配送向き）／外のし: 包装紙の外側に掛けます（手渡し向き）</p>
+  </div>
+</div>
+
+{% stylesheet %}
+  /* hankolab: 熨斗の入力欄（商品ページの有料オプションとカートで共通。モバイルファースト: 375px 基準） */
+  .hl-addon {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hl-addon__noshi-fields[hidden],
+  .hl-addon__field[hidden],
+  .hl-addon__error[hidden] {
+    display: none;
+  }
+
+  .hl-addon__note {
+    color: var(--hl-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .hl-addon__req {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--hl-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .hl-addon__noshi-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hl-addon__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hl-addon__label,
+  .hl-addon__field > label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  /* iOS で拡大されないよう 16px 以上・高さ 44px 以上 */
+  .hl-addon input[type='text'],
+  .hl-addon select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
+    border-radius: 6px;
+    background: var(--color-input-background, #fff);
+    color: var(--color-input-text, inherit);
+    font-size: 16px;
+  }
+
+  .hl-addon input[aria-invalid='true'] {
+    border-color: var(--hl-accent);
+  }
+
+  .hl-addon__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hl-addon__pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .hl-addon__pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hl-addon__pill span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 999px;
+  }
+
+  .hl-addon__pill input:checked + span {
+    border-color: var(--hl-accent);
+    background: var(--hl-accent);
+    color: #fff;
+  }
+
+  .hl-addon__pill input:focus-visible + span {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-addon__hint {
+    margin: 0;
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hl-addon__error {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+{% endstylesheet %}
