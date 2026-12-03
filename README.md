@@ -16,7 +16,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 3本セットの個別指定・ケース／朱肉／ギフト包装の追加料金と合計のリアルタイム表示 | ✅ 完了 | `blocks/hl-addon-picker.liquid`、`assets/hl-addon-picker.js`、`assets/hl-cart-add.js` | [#5](https://github.com/kumahero/hankolab-theme/pull/5) |
 | カートでの彫刻内容の修正 | ✅ 完了 | `snippets/hl-engraving-edit.liquid`、`assets/hl-engraving-edit.js`、`assets/hl-engraving.js` | [#8](https://github.com/kumahero/hankolab-theme/pull/8) |
 | カートでのギフト包装・熨斗の追加・内容変更 | ✅ 完了 | `blocks/hl-gift-wrap.liquid`、`assets/hl-gift-wrap.js`、`snippets/hl-engraving-edit.liquid` | [#8](https://github.com/kumahero/hankolab-theme/pull/8) |
-| カートで印鑑を削除・数量変更したときのケースの連動 | ✅ 完了 | `assets/hl-engraving-edit.js` | [#9](https://github.com/kumahero/hankolab-theme/pull/9) |
+| カートで印鑑を削除・数量変更したときのケースの連動 | ✅ 完了 | `assets/hl-case-sync.js`、`snippets/hl-cart-scripts.liquid` | [#9](https://github.com/kumahero/hankolab-theme/pull/9)、[#10](https://github.com/kumahero/hankolab-theme/pull/10) |
 | 商品ページの素材比較表 | 📝 予定 | `blocks/hl-material-compare.liquid` | — |
 
 ### 実装の見どころ
@@ -24,7 +24,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 - **アプリなしの注文カスタマイズ**: 彫刻文字・書体・希望運気などを Line Item Properties で注文に残す。3本セットは1本ごとに指定できる。
 - **入力チェック**: ブラウザ標準の制約検証（`setCustomValidity`）を使い、Horizon のコードを書き換えずに、不正な入力ではカートに追加されないようにした。
 - **追加料金の扱い**: Properties では価格を変えられないため、ケース・朱肉・ギフト包装は別商品として印鑑と一緒に `/cart/add.js` で一括追加し、非表示の `_hl_group`（UUID）で結びつける。追加料金と税込合計は選択・数量・バリエーションの変更に合わせてその場で計算する。
-- **印鑑とケースの連動**: カートで印鑑を削除・数量変更すると、同じ `_hl_group` のケースも削除・同じ数量になる（3本セットは3つのケースそれぞれ）。Horizon のカートが発行する標準イベントを受け取って `/cart/update.js` で合わせるため、標準ファイルは変更していない。ケースだけの削除・数量変更は印鑑に連動しない。
+- **印鑑とケースの連動**: カートで印鑑を削除・数量変更すると、同じ `_hl_group` のケースも削除・同じ数量になる（3本セットは3つのケースそれぞれ）。Horizon のカートが発行する標準イベントを受け取って `/cart/update.js` で合わせるため、数量変更の処理（標準ファイル）は変更していない。Ajax で描き直したカートの中の `<script>` は実行されないため、JS は全ページで読み込む。ケースだけの削除・数量変更は印鑑に連動しない。
 - **カートでの修正**: 素材・サイズを選び直さずに、カート上のダイアログで彫刻内容・熨斗だけを変更できる。入力欄とチェックのルールは商品ページと同じ部品を使い回し、`/cart/change.js` で非表示の項目も含めて properties を丸ごと送り直す。Horizon 標準ファイルへの変更は1行だけ。
 - **ノーコード編集**: 文言・画像・配色・余白・PC/スマホ別の画像と文字サイズを、すべてテーマエディタから変更できる。画像が未設定でも、同梱のイラスト（SVG）で崩れない。
 - **モバイルファースト**: 幅 375px を基準に CSS を設計。タップ領域 44px 以上、入力欄 16px 以上。
