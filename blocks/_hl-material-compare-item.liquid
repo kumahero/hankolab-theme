@@ -1,0 +1,220 @@
+{%- doc -%}
+  hankolab: 素材比較表の素材1つ分（blocks/hl-material-compare.liquid の静的ブロック。単独では追加できない）
+  素材名がバリエーションのオプションの値に含まれていれば、その素材のバリエーションとみなす。
+  オプション名に「素材」を含むオプションがあれば、その値だけで調べる（サイズなどの値に偶然含まれても当たらないように）。
+  当たったバリエーションの ID を data-variant-ids に出し、assets/hl-material-compare.js が「選択中」の印の切り替えに使う。
+
+  @param {string} row_labels - 表示する比較項目の名前を「§」でつないだ文字列
+  @param {string} row_types - 各項目の表示（'text' / 'rating'）を「§」でつないだ文字列
+  @param {string} row_numbers - 各項目の番号（1〜5）を「§」でつないだ文字列。項目名が空の項目は親が除くため、値は value_N から読む
+  @param {boolean} show_catch - 素材の特徴を表示するか
+  @param {boolean} show_images - 画像・色見本を表示するか
+  @param {boolean} show_price - 素材ごとの価格（税込）を表示するか
+  @param {string} [price_label] - 価格の項目名
+  @param {string} [selected_label] - 「選択中」の印の文言
+  @param {boolean} [hide_missing] - この商品で選べない素材を表示しないか
+{%- enddoc -%}
+
+{%- liquid
+  assign main_product = product
+  if main_product == blank
+    assign main_product = closest.product
+  endif
+
+  assign name = block.settings.name | strip
+
+  comment
+    素材のオプションの位置（オプション名に「素材」を含むもの）。なければすべてのオプションで調べる
+  endcomment
+  assign material_positions = ''
+  for option in main_product.options_with_values
+    if option.name contains '素材'
+      assign material_positions = material_positions | append: forloop.index0 | append: ','
+    endif
+  endfor
+  assign has_material_option = false
+  if material_positions != blank
+    assign has_material_option = true
+  endif
+  assign material_positions = material_positions | split: ','
+
+  assign matched = false
+  assign selected = false
+  assign min_price = -1
+  assign max_price = -1
+  assign variant_ids = ''
+  assign current_variant = main_product.selected_or_first_available_variant
+
+  if name != blank and main_product != blank
+    for variant in main_product.variants
+      assign variant_match = false
+      for option_value in variant.options
+        assign position = forloop.index0 | append: ''
+        if has_material_option and material_positions contains position
+          if option_value contains name
+            assign variant_match = true
+          endif
+        elsif has_material_option == false and option_value contains name
+          assign variant_match = true
+        endif
+      endfor
+      if variant_match
+        assign matched = true
+        assign variant_ids = variant_ids | append: variant.id | append: ','
+        if min_price < 0 or variant.price < min_price
+          assign min_price = variant.price
+        endif
+        if variant.price > max_price
+          assign max_price = variant.price
+        endif
+        if variant.id == current_variant.id
+          assign selected = true
+        endif
+      endif
+    endfor
+  endif
+
+  assign hidden = false
+  if name == blank
+    assign hidden = true
+  elsif hide_missing and has_material_option and matched == false
+    assign hidden = true
+  endif
+
+  assign labels = row_labels | split: '§'
+  assign types = row_types | split: '§'
+  assign numbers = row_numbers | split: '§'
+-%}
+
+{%- unless hidden -%}
+  <div
+    class="hl-mc__card{% if selected %} is-selected{% endif %}"
+    role="listitem"
+    data-material="{{ name | escape }}"
+    data-variant-ids="{{ variant_ids | remove_last: ',' }}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="hl-mc__card-head">
+      {%- if show_images -%}
+        {%- if block.settings.image != blank -%}
+          {{ block.settings.image | image_url: width: 160 | image_tag: widths: '80, 160', sizes: '48px', loading: 'lazy', class: 'hl-mc__thumb', alt: '' }}
+        {%- elsif block.settings.color != blank and block.settings.color.alpha != 0 -%}
+          <span class="hl-mc__swatch" style="--hl-swatch: {{ block.settings.color }};" aria-hidden="true"></span>
+        {%- endif -%}
+      {%- endif -%}
+      <div class="hl-mc__card-title">
+        <h3 class="hl-mc__name">{{ name | escape }}</h3>
+        {%- if block.settings.badge != blank -%}
+          <span class="hl-mc__badge">{{ block.settings.badge | escape }}</span>
+        {%- endif -%}
+        <span class="hl-mc__current">{{ selected_label | default: '選択中' | escape }}</span>
+      </div>
+    </div>
+
+    {%- if show_catch -%}
+      <p class="hl-mc__catch{% if block.settings.catch == blank %} is-empty{% endif %}">
+        {%- render 'hl-material-compare-value', value: block.settings.catch, type: 'text' -%}
+      </p>
+    {%- endif -%}
+
+    {%- if labels.size > 0 or show_price -%}
+      <dl class="hl-mc__list">
+        {%- for label in labels -%}
+          {%- liquid
+            assign type_index = forloop.index0
+            assign value_key = 'value_' | append: numbers[type_index]
+          -%}
+          <div class="hl-mc__item">
+            <dt>{{ label | escape }}</dt>
+            <dd>{%- render 'hl-material-compare-value', value: block.settings[value_key], type: types[type_index] -%}</dd>
+          </div>
+        {%- endfor -%}
+        {%- if show_price -%}
+          <div class="hl-mc__item">
+            <dt>{{ price_label | escape }}</dt>
+            <dd class="hl-mc__price">
+              {%- if min_price >= 0 -%}
+                {{ min_price | money }}{% if max_price > min_price %}〜{% endif %}<span class="hl-mc__tax">（税込）</span>
+              {%- else -%}
+                <span class="hl-mc__empty">取り扱いなし</span>
+              {%- endif -%}
+            </dd>
+          </div>
+        {%- endif -%}
+      </dl>
+    {%- endif -%}
+  </div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "素材",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "素材名",
+      "info": "バリエーションの素材の名前と同じ表記にすると、「選択中」の印と価格が表示されます。空欄の場合は表示しません。"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "ラベル（例: 人気・定番）"
+    },
+    {
+      "type": "text",
+      "id": "catch",
+      "label": "特徴（短い説明）"
+    },
+    {
+      "type": "header",
+      "content": "画像"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "画像",
+      "info": "正方形を推奨。未設定の場合は色見本を表示します。"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "色見本"
+    },
+    {
+      "type": "header",
+      "content": "比較する項目の値"
+    },
+    {
+      "type": "paragraph",
+      "content": "項目の名前と順番は、親の「素材比較表」ブロックで設定します。「5段階の評価」の項目には 1〜5 の数字を入れてください。"
+    },
+    {
+      "type": "text",
+      "id": "value_1",
+      "label": "項目1の値"
+    },
+    {
+      "type": "text",
+      "id": "value_2",
+      "label": "項目2の値"
+    },
+    {
+      "type": "text",
+      "id": "value_3",
+      "label": "項目3の値"
+    },
+    {
+      "type": "text",
+      "id": "value_4",
+      "label": "項目4の値"
+    },
+    {
+      "type": "text",
+      "id": "value_5",
+      "label": "項目5の値"
+    }
+  ]
+}
+{% endschema %}

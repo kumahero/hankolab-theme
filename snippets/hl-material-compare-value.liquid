@@ -1,0 +1,44 @@
+{%- doc -%}
+  hankolab: 素材比較表（blocks/hl-material-compare.liquid）の1マス分の値を出力する。
+  type が 'rating' で値が 1〜5 の数字なら、5段階の印（●○）とスクリーンリーダー向けの「5段階中4」を出す。
+  数字でなければ、そのまま文字として出す（入力ミスでも表示が消えないようにするため）。
+  値が空なら「—」を出す。
+
+  @param {string} value - 素材ごとの値（テーマエディタで入力した文字）
+  @param {string} [type] - 'text' または 'rating'
+
+  @example
+  {% render 'hl-material-compare-value', value: '4', type: 'rating' %}
+{%- enddoc -%}
+{%- liquid
+  assign value = value | strip
+  assign score = 0
+  if type == 'rating'
+    case value
+      when '1', '１'
+        assign score = 1
+      when '2', '２'
+        assign score = 2
+      when '3', '３'
+        assign score = 3
+      when '4', '４'
+        assign score = 4
+      when '5', '５'
+        assign score = 5
+    endcase
+  endif
+-%}
+{%- if value == blank -%}
+  <span class="hl-mc__empty" aria-label="情報なし">—</span>
+{%- elsif score > 0 -%}
+  <span class="hl-mc__rating">
+    <span class="hl-mc__dots" aria-hidden="true">
+      {%- for i in (1..5) -%}
+        <span class="hl-mc__dot{% if i <= score %} is-on{% endif %}"></span>
+      {%- endfor -%}
+    </span>
+    <span class="visually-hidden">5段階中{{ score }}</span>
+  </span>
+{%- else -%}
+  {{ value | escape }}
+{%- endif -%}

@@ -1,0 +1,1129 @@
+{%- comment -%}
+  hankolab: 素材比較表（商品ページ用テーマブロック）
+  - 本柘・黒水牛・白水牛・縞水牛などの素材ごとの違いを、項目（耐久性・印影の美しさ・価格帯など）で比べる
+  - 比較する項目（最大5つ）はこのブロック、素材（最大5つ）は静的ブロック blocks/_hl-material-compare-item.liquid で編集する
+    （1つのブロックに設定を詰め込まず、テーマエディタで素材ごとに開いて編集できるようにするため）
+  - 表示する場所が広ければ表、狭ければ（スマホ・商品情報の列の中など）素材ごとのカードに切り替える（コンテナクエリ）
+  - 選択中のバリエーションの素材に「選択中」の印を付ける（assets/hl-material-compare.js）
+  - 印鑑の商品（実印・銀行印・認印・3本セット）だけに表示する。判定は snippets/hl-seal-type.liquid（決定事項22）
+  入力欄を持たず、商品フォーム・カートへの追加・_hl_group には一切関わらない（読み取りだけ）。
+  仕様: docs/plan.md「素材の比較表」
+{%- endcomment -%}
+
+{%- liquid
+  comment
+    hankolab: 判定に使うのはページのメイン商品（決定事項22）。
+    このブロックは商品の設定を持たないため、商品テンプレート以外に置かれた場合だけ closest.product を使う。
+  endcomment
+  assign main_product = product
+  if main_product == blank
+    assign main_product = closest.product
+  endif
+  assign product = main_product
+-%}
+{%- capture seal_type -%}{% render 'hl-seal-type', product: product, setting: block.settings.seal_type %}{%- endcapture -%}
+{%- liquid
+  assign seal_type = seal_type | strip
+
+  comment
+    「表示する商品」の設定で、この印鑑の種類に出すかを決める
+  endcomment
+  assign is_target = false
+  case seal_type
+    when 'jitsuin'
+      assign is_target = block.settings.show_on_jitsuin
+    when 'ginkouin'
+      assign is_target = block.settings.show_on_ginkouin
+    when 'mitomein'
+      assign is_target = block.settings.show_on_mitomein
+    when 'set'
+      assign is_target = block.settings.show_on_set
+  endcase
+
+  assign uid = 'hl-mc-' | append: block.id
+
+  comment
+    表示する比較項目（項目名が空の項目は出さない）。素材のブロックへは「§」でつないだ文字列で渡す
+  endcomment
+  assign row_labels = ''
+  assign row_types = ''
+  assign row_numbers = ''
+  assign row_count = 0
+  for i in (1..5)
+    assign label_key = 'row_' | append: i | append: '_label'
+    assign type_key = 'row_' | append: i | append: '_type'
+    assign label = block.settings[label_key] | strip
+    if label != blank
+      if row_count > 0
+        assign row_labels = row_labels | append: '§'
+        assign row_types = row_types | append: '§'
+        assign row_numbers = row_numbers | append: '§'
+      endif
+      assign row_labels = row_labels | append: label
+      assign row_types = row_types | append: block.settings[type_key]
+      assign row_numbers = row_numbers | append: i
+      assign row_count = row_count | plus: 1
+    endif
+  endfor
+
+  comment
+    価格の行は、単品で素材のオプション（オプション名に「素材」を含む）がある商品だけ
+    （3本セットは3本の組み合わせで価格が決まるため出さない）
+  endcomment
+  assign has_material_option = false
+  for option in product.options_with_values
+    if option.name contains '素材'
+      assign has_material_option = true
+    endif
+  endfor
+  assign show_price = false
+  if block.settings.show_price and seal_type != 'set' and has_material_option and block.settings.price_label != blank
+    assign show_price = true
+  endif
+
+  assign show_catch = block.settings.show_catch
+  assign catch_label = block.settings.catch_label | default: '特徴'
+
+  comment
+    表として並べるときの行数（素材名 ＋ 特徴 ＋ 項目 ＋ 価格）。素材の列の行をそろえるのに使う
+  endcomment
+  assign list_rows = row_count
+  if show_price
+    assign list_rows = list_rows | plus: 1
+  endif
+  assign grid_rows = list_rows | plus: 1
+  if show_catch
+    assign grid_rows = grid_rows | plus: 1
+  endif
+
+  assign has_rows = false
+  if list_rows > 0 or show_catch
+    assign has_rows = true
+  endif
+
+  assign display_style = block.settings.display_style | default: 'open'
+  assign heading = block.settings.heading | strip
+
+  if block.settings.background_color != blank
+    render 'contrast-override', background_color: block.settings.background_color, section_id: block.id
+  endif
+-%}
+
+{%- if product != blank and seal_type != blank and is_target and has_rows -%}
+  {%- capture body_markup -%}
+    {%- if block.settings.intro != blank -%}
+      <div class="hl-mc__intro">{{ block.settings.intro }}</div>
+    {%- endif -%}
+
+    <div
+      class="hl-mc__grid"
+      role="list"
+      {% if heading != blank %}aria-labelledby="{{ uid }}-heading"{% endif %}
+      style="--hl-mc-rows: {{ grid_rows }}; --hl-mc-list-rows: {{ list_rows }};"
+    >
+      {%- comment -%} 表として並べるときだけ見える項目名の列（各カードの中にも項目名があるので読み上げない） {%- endcomment -%}
+      <div class="hl-mc__labels" aria-hidden="true">
+        <span class="hl-mc__label hl-mc__label--head"></span>
+        {%- if show_catch -%}
+          <span class="hl-mc__label">{{ catch_label | escape }}</span>
+        {%- endif -%}
+        {%- if list_rows > 0 -%}
+          <span class="hl-mc__label-list">
+            {%- assign labels = row_labels | split: '§' -%}
+            {%- for label in labels -%}
+              <span class="hl-mc__label">{{ label | escape }}</span>
+            {%- endfor -%}
+            {%- if show_price -%}
+              <span class="hl-mc__label">{{ block.settings.price_label | escape }}</span>
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} 素材1〜5（静的ブロック。素材名が空のものは何も出力しない） {%- endcomment -%}
+      {% content_for 'block',
+        type: '_hl-material-compare-item',
+        id: 'material_1',
+        row_labels: row_labels,
+        row_types: row_types,
+        row_numbers: row_numbers,
+        show_catch: show_catch,
+        show_images: block.settings.show_images,
+        show_price: show_price,
+        price_label: block.settings.price_label,
+        selected_label: block.settings.selected_label,
+        hide_missing: block.settings.hide_missing_materials
+      %}
+      {% content_for 'block',
+        type: '_hl-material-compare-item',
+        id: 'material_2',
+        row_labels: row_labels,
+        row_types: row_types,
+        row_numbers: row_numbers,
+        show_catch: show_catch,
+        show_images: block.settings.show_images,
+        show_price: show_price,
+        price_label: block.settings.price_label,
+        selected_label: block.settings.selected_label,
+        hide_missing: block.settings.hide_missing_materials
+      %}
+      {% content_for 'block',
+        type: '_hl-material-compare-item',
+        id: 'material_3',
+        row_labels: row_labels,
+        row_types: row_types,
+        row_numbers: row_numbers,
+        show_catch: show_catch,
+        show_images: block.settings.show_images,
+        show_price: show_price,
+        price_label: block.settings.price_label,
+        selected_label: block.settings.selected_label,
+        hide_missing: block.settings.hide_missing_materials
+      %}
+      {% content_for 'block',
+        type: '_hl-material-compare-item',
+        id: 'material_4',
+        row_labels: row_labels,
+        row_types: row_types,
+        row_numbers: row_numbers,
+        show_catch: show_catch,
+        show_images: block.settings.show_images,
+        show_price: show_price,
+        price_label: block.settings.price_label,
+        selected_label: block.settings.selected_label,
+        hide_missing: block.settings.hide_missing_materials
+      %}
+      {% content_for 'block',
+        type: '_hl-material-compare-item',
+        id: 'material_5',
+        row_labels: row_labels,
+        row_types: row_types,
+        row_numbers: row_numbers,
+        show_catch: show_catch,
+        show_images: block.settings.show_images,
+        show_price: show_price,
+        price_label: block.settings.price_label,
+        selected_label: block.settings.selected_label,
+        hide_missing: block.settings.hide_missing_materials
+      %}
+    </div>
+
+    {%- if block.settings.note != blank -%}
+      <div class="hl-mc__note">{{ block.settings.note }}</div>
+    {%- endif -%}
+  {%- endcapture -%}
+
+  <hl-material-compare
+    class="hl-mc hl-mc--layout-{{ block.settings.layout | default: 'auto' }} spacing-style{% if block.settings.background_color != blank %} color-custom-{{ block.id }} hl-mc--has-bg{% endif %}"
+    style="
+      {% render 'spacing-style', settings: block.settings %}
+      --hl-heading-size-sp: {{ block.settings.heading_size_mobile | default: 18 }}px;
+      --hl-heading-size-pc: {{ block.settings.heading_size_desktop | default: 20 }}px;
+      --hl-text-size-sp: {{ block.settings.text_size_mobile | default: 15 }}px;
+      --hl-text-size-pc: {{ block.settings.text_size_desktop | default: 15 }}px;
+      {% if block.settings.accent_color != blank %}--hl-accent: {{ block.settings.accent_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- if display_style == 'open' -%}
+      <div class="hl-mc__inner">
+        {%- if heading != blank -%}
+          <h2 class="hl-mc__heading" id="{{ uid }}-heading">{{ heading | escape }}</h2>
+        {%- endif -%}
+        <div class="hl-mc__body">{{ body_markup }}</div>
+      </div>
+    {%- else -%}
+      <details class="hl-mc__inner hl-mc__details"{% if display_style == 'collapsible_open' %} open{% endif %}>
+        <summary class="hl-mc__summary">
+          <h2 class="hl-mc__heading" id="{{ uid }}-heading">{{ heading | default: '素材の比較' | escape }}</h2>
+          <span class="hl-mc__summary-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="hl-mc__body">{{ body_markup }}</div>
+      </details>
+    {%- endif -%}
+  </hl-material-compare>
+
+  {%- if block.settings.highlight_selected -%}
+    <script src="{{ 'hl-material-compare.js' | asset_url }}" type="module" fetchpriority="low"></script>
+  {%- endif -%}
+{%- elsif request.design_mode -%}
+  <div class="hl-mc hl-mc--notice" {{ block.shopify_attributes }}>
+    {%- if product == blank or seal_type == blank -%}
+      {%- render 'hl-seal-type-notice', label: '素材比較表', product: product -%}
+    {%- elsif is_target == false -%}
+      <p>素材比較表: 「表示する商品」でこの印鑑の種類が外れているため、この商品には表示されません。</p>
+    {%- else -%}
+      <p>素材比較表: 比較する項目の名前を1つ以上入力するか、「素材の特徴を表示する」をオンにしてください。</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: 素材比較表（モバイルファースト: 375px 基準）
+     表示する場所の幅でレイアウトを切り替える（コンテナクエリ。画面幅ではなく置いた場所の幅で決まる）。
+     - 〜479px: 素材ごとのカードを1列
+     - 480〜599px: カードを2列
+     - 600px〜: 表（左に項目名の列、素材ごとに1列。行の高さは CSS の subgrid でそろえる）
+       「表示形式」が「常にカード」の場合はカードのまま
+     素材のカードの中身は blocks/_hl-material-compare-item.liquid */
+  .hl-mc {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+    --hl-tint: rgb(var(--color-foreground-rgb) / 0.03);
+    --hl-selected-bg: color-mix(in srgb, var(--hl-accent) 7%, transparent);
+
+    container-type: inline-size;
+    display: block;
+    width: 100%;
+    font-size: var(--hl-text-size-sp);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+
+  .hl-mc--has-bg {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border-radius: 12px;
+    padding-inline: max(16px, var(--padding-inline-start)) max(16px, var(--padding-inline-end));
+  }
+
+  .hl-mc--notice {
+    padding: 12px 16px;
+    border: 1px dashed var(--hl-line);
+    font-size: 13px;
+  }
+
+  .hl-mc--notice p {
+    margin: 0;
+  }
+
+  .hl-mc__inner,
+  .hl-mc__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hl-mc__heading {
+    margin: 0;
+    font-size: var(--hl-heading-size-sp);
+    line-height: 1.4;
+  }
+
+  .hl-mc__intro > *,
+  .hl-mc__note > * {
+    margin: 0;
+  }
+
+  .hl-mc__note {
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ----- 折りたたみ（details） ----- */
+  .hl-mc__details {
+    gap: 0;
+  }
+
+  .hl-mc__details[open] .hl-mc__body {
+    padding-top: 16px;
+  }
+
+  .hl-mc__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding-block: 8px;
+    border-block: 1px solid var(--hl-line);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .hl-mc__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hl-mc__summary:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-mc__summary-icon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+  }
+
+  .hl-mc__summary-icon::before,
+  .hl-mc__summary-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transition: transform 0.2s ease;
+  }
+
+  .hl-mc__summary-icon::after {
+    transform: rotate(90deg);
+  }
+
+  .hl-mc__details[open] .hl-mc__summary-icon::after {
+    transform: rotate(0deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hl-mc__summary-icon::before,
+    .hl-mc__summary-icon::after {
+      transition: none;
+    }
+  }
+
+  /* ----- カード（基本: スマホ・狭い場所） ----- */
+  .hl-mc__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .hl-mc__labels {
+    display: none;
+  }
+
+  .hl-mc__card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--hl-line);
+    border-radius: 12px;
+    background: var(--hl-tint);
+  }
+
+  .hl-mc__card.is-selected {
+    border-color: var(--hl-accent);
+    box-shadow: inset 0 0 0 1px var(--hl-accent);
+    background: var(--hl-selected-bg);
+  }
+
+  .hl-mc__card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hl-mc__card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+
+  .hl-mc__thumb,
+  .hl-mc__swatch {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .hl-mc__swatch {
+    display: block;
+    background: var(--hl-swatch);
+    box-shadow: inset 0 0 0 1px var(--hl-line);
+  }
+
+  .hl-mc__name {
+    margin: 0;
+    font-size: 1.0667em;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .hl-mc__badge,
+  .hl-mc__current {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .hl-mc__badge {
+    border: 1px solid var(--hl-accent);
+    color: var(--hl-accent);
+  }
+
+  .hl-mc__current {
+    display: none;
+    background: var(--hl-accent);
+    color: #fff;
+  }
+
+  .hl-mc__card.is-selected .hl-mc__current {
+    display: inline-block;
+  }
+
+  .hl-mc__catch {
+    margin: 0;
+  }
+
+  .hl-mc__catch.is-empty {
+    display: none;
+  }
+
+  .hl-mc__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border-top: 1px solid var(--hl-line);
+  }
+
+  .hl-mc__item {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--hl-line);
+  }
+
+  .hl-mc__item dt {
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .hl-mc__item dd {
+    margin: 0;
+  }
+
+  .hl-mc__empty {
+    color: var(--hl-muted);
+  }
+
+  .hl-mc__price {
+    font-weight: 700;
+  }
+
+  .hl-mc__tax {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--hl-muted);
+    white-space: nowrap;
+  }
+
+  /* 5段階の印 */
+  .hl-mc__rating {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .hl-mc__dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .hl-mc__dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--hl-accent);
+    border-radius: 50%;
+  }
+
+  .hl-mc__dot.is-on {
+    background: var(--hl-accent);
+  }
+
+  /* ----- カード2列 ----- */
+  @container (min-width: 480px) {
+    .hl-mc__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 900px) {
+    .hl-mc--layout-cards .hl-mc__grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+  }
+
+  /* ----- 表（広い場所） -----
+     項目名の列と素材の列を横に並べ、各列の中身を subgrid で同じ行にそろえる */
+  @container (min-width: 600px) {
+    .hl-mc--layout-auto .hl-mc__grid {
+      grid-template-columns: 8em;
+      grid-template-rows: repeat(var(--hl-mc-rows), auto);
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 0;
+    }
+
+    .hl-mc--layout-auto .hl-mc__labels,
+    .hl-mc--layout-auto .hl-mc__card {
+      display: grid;
+      grid-row: 1 / span var(--hl-mc-rows);
+      grid-template-rows: subgrid;
+      gap: 0;
+    }
+
+    .hl-mc--layout-auto .hl-mc__label-list,
+    .hl-mc--layout-auto .hl-mc__list {
+      display: grid;
+      grid-row: span var(--hl-mc-list-rows);
+      grid-template-rows: subgrid;
+      border-top: 0;
+    }
+
+    .hl-mc--layout-auto .hl-mc__label,
+    .hl-mc--layout-auto .hl-mc__catch,
+    .hl-mc--layout-auto .hl-mc__item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid var(--hl-line);
+    }
+
+    .hl-mc--layout-auto .hl-mc__label {
+      padding-left: 0;
+      color: var(--hl-muted);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .hl-mc--layout-auto .hl-mc__label--head {
+      border-bottom-color: transparent;
+    }
+
+    .hl-mc--layout-auto .hl-mc__card {
+      padding: 0;
+      border: 0;
+      border-top: 3px solid transparent;
+      border-radius: 12px 12px 0 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .hl-mc--layout-auto .hl-mc__card.is-selected {
+      border-top-color: var(--hl-accent);
+      background: var(--hl-selected-bg);
+    }
+
+    .hl-mc--layout-auto .hl-mc__card-head {
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--hl-line);
+      text-align: center;
+    }
+
+    .hl-mc--layout-auto .hl-mc__card-title {
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hl-mc--layout-auto .hl-mc__catch {
+      font-size: 0.9333em;
+      line-height: 1.6;
+    }
+
+    .hl-mc--layout-auto .hl-mc__catch.is-empty {
+      display: flex;
+      justify-content: center;
+    }
+
+    .hl-mc--layout-auto .hl-mc__item {
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* 項目名は左の列に出すので、カードの中の項目名は見た目だけ隠す（読み上げには残す） */
+    .hl-mc--layout-auto .hl-mc__item dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-mc {
+      font-size: var(--hl-text-size-pc);
+    }
+
+    .hl-mc__heading {
+      font-size: var(--hl-heading-size-pc);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "素材比較表（hankolab）",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "表示する商品"
+    },
+    {
+      "type": "paragraph",
+      "content": "印鑑ではない商品（ケース・朱肉・ギフト包装など）には表示されません。判定のしかたは印鑑情報入力フォームと同じです。"
+    },
+    {
+      "type": "select",
+      "id": "seal_type",
+      "label": "印鑑の種類の判定",
+      "info": "「自動」の場合、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set（全角・大文字でも可）、なければ商品タイプ（実印・銀行印・認印・印鑑セット）で判定します。",
+      "options": [
+        {
+          "value": "auto",
+          "label": "自動（商品タグで判定）"
+        },
+        {
+          "value": "jitsuin",
+          "label": "実印として扱う"
+        },
+        {
+          "value": "ginkouin",
+          "label": "銀行印として扱う"
+        },
+        {
+          "value": "mitomein",
+          "label": "認印として扱う"
+        },
+        {
+          "value": "set",
+          "label": "3本セットとして扱う"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_jitsuin",
+      "label": "実印に表示する",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_ginkouin",
+      "label": "銀行印に表示する",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mitomein",
+      "label": "認印に表示する",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_set",
+      "label": "3本セットに表示する",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_missing_materials",
+      "label": "この商品で選べない素材は表示しない",
+      "default": false,
+      "info": "オプション名に「素材」を含むオプションの値に、素材名が含まれるかで判断します。"
+    },
+    {
+      "type": "header",
+      "content": "見出し・説明"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "見出し",
+      "default": "素材の違いを比べる"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "説明文",
+      "default": "<p>印材によって、手触り・耐久性・印影の表情が変わります。用途やご予算に合わせてお選びください。</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "note",
+      "label": "注記（表の下）",
+      "default": "<p>天然素材のため、色味や模様は1本ずつ異なります。評価は当店の目安です。</p>"
+    },
+    {
+      "type": "header",
+      "content": "表示"
+    },
+    {
+      "type": "select",
+      "id": "display_style",
+      "label": "表示のしかた",
+      "options": [
+        {
+          "value": "open",
+          "label": "常に開いて表示"
+        },
+        {
+          "value": "collapsible_closed",
+          "label": "折りたたむ（最初は閉じる）"
+        },
+        {
+          "value": "collapsible_open",
+          "label": "折りたたむ（最初は開く）"
+        }
+      ],
+      "default": "collapsible_closed",
+      "info": "商品情報の列に置く場合は、「カートに追加」ボタンが下に押し出されないよう、折りたたむのがおすすめです。"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "表示形式",
+      "options": [
+        {
+          "value": "auto",
+          "label": "自動（広い場所は表、狭い場所はカード）"
+        },
+        {
+          "value": "cards",
+          "label": "常に素材ごとのカード"
+        }
+      ],
+      "default": "auto",
+      "info": "スマホや幅 600px 未満の場所では、横スクロールの表にせず素材ごとのカードで表示します。"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_images",
+      "label": "素材の画像・色見本を表示する",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "highlight_selected",
+      "label": "選択中の素材に印を付ける",
+      "default": true,
+      "info": "素材・サイズを選び直すと、印もその場で切り替わります。"
+    },
+    {
+      "type": "text",
+      "id": "selected_label",
+      "label": "選択中の印の文言",
+      "default": "選択中",
+      "visible_if": "{{ block.settings.highlight_selected }}"
+    },
+    {
+      "type": "header",
+      "content": "比較する項目"
+    },
+    {
+      "type": "paragraph",
+      "content": "項目名が空の項目は表示しません。各素材の値は、素材のブロック（素材1〜5）で入力します。「5段階の評価」の項目には 1〜5 の数字を入れてください。"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_catch",
+      "label": "素材の特徴（短い説明）を表示する",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "catch_label",
+      "label": "特徴の項目名",
+      "default": "特徴",
+      "visible_if": "{{ block.settings.show_catch }}"
+    },
+    {
+      "type": "text",
+      "id": "row_1_label",
+      "label": "項目1の名前",
+      "default": "耐久性"
+    },
+    {
+      "type": "select",
+      "id": "row_1_type",
+      "label": "項目1の表示",
+      "options": [
+        {
+          "value": "text",
+          "label": "文字"
+        },
+        {
+          "value": "rating",
+          "label": "5段階の評価（●）"
+        }
+      ],
+      "default": "rating"
+    },
+    {
+      "type": "text",
+      "id": "row_2_label",
+      "label": "項目2の名前",
+      "default": "印影の美しさ"
+    },
+    {
+      "type": "select",
+      "id": "row_2_type",
+      "label": "項目2の表示",
+      "options": [
+        {
+          "value": "text",
+          "label": "文字"
+        },
+        {
+          "value": "rating",
+          "label": "5段階の評価（●）"
+        }
+      ],
+      "default": "rating"
+    },
+    {
+      "type": "text",
+      "id": "row_3_label",
+      "label": "項目3の名前",
+      "default": "価格帯"
+    },
+    {
+      "type": "select",
+      "id": "row_3_type",
+      "label": "項目3の表示",
+      "options": [
+        {
+          "value": "text",
+          "label": "文字"
+        },
+        {
+          "value": "rating",
+          "label": "5段階の評価（●）"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "row_4_label",
+      "label": "項目4の名前",
+      "default": "おすすめの用途"
+    },
+    {
+      "type": "select",
+      "id": "row_4_type",
+      "label": "項目4の表示",
+      "options": [
+        {
+          "value": "text",
+          "label": "文字"
+        },
+        {
+          "value": "rating",
+          "label": "5段階の評価（●）"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "row_5_label",
+      "label": "項目5の名前"
+    },
+    {
+      "type": "select",
+      "id": "row_5_type",
+      "label": "項目5の表示",
+      "options": [
+        {
+          "value": "text",
+          "label": "文字"
+        },
+        {
+          "value": "rating",
+          "label": "5段階の評価（●）"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "この商品の素材ごとの価格を表示する",
+      "default": true,
+      "info": "その素材のバリエーションの最安値（税込）を表示します。3本セットは組み合わせで価格が決まるため表示しません。"
+    },
+    {
+      "type": "text",
+      "id": "price_label",
+      "label": "価格の項目名",
+      "default": "この商品の価格",
+      "visible_if": "{{ block.settings.show_price }}"
+    },
+    {
+      "type": "header",
+      "content": "文字サイズ"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "見出し（スマホ）",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "見出し（PC）",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "本文（スマホ）",
+      "min": 13,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "label": "本文（PC）",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "配色"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "背景色",
+      "info": "空欄の場合は背景なし。文字色は背景に合わせて自動で調整されます。"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "アクセント色（評価の印・選択中の枠）",
+      "default": "#B7282E"
+    },
+    {
+      "type": "header",
+      "content": "余白"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "上",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "下",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "素材比較表（hankolab）",
+      "blocks": {
+        "material_1": {
+          "type": "_hl-material-compare-item",
+          "static": true,
+          "settings": {
+            "name": "本柘",
+            "color": "#D9B77A",
+            "catch": "きめ細かく粘りのある木材。軽く、手になじみます。",
+            "value_1": "3",
+            "value_2": "3",
+            "value_3": "お手頃",
+            "value_4": "認印・はじめての1本"
+          }
+        },
+        "material_2": {
+          "type": "_hl-material-compare-item",
+          "static": true,
+          "settings": {
+            "name": "黒水牛",
+            "color": "#2B2B2B",
+            "badge": "定番",
+            "catch": "粘りがあり欠けにくい、落ち着いた黒色の印材。",
+            "value_1": "4",
+            "value_2": "4",
+            "value_3": "標準",
+            "value_4": "実印・銀行印"
+          }
+        },
+        "material_3": {
+          "type": "_hl-material-compare-item",
+          "static": true,
+          "settings": {
+            "name": "白水牛",
+            "color": "#F1ECE0",
+            "catch": "半透明の上品な乳白色。模様の少ないものほど希少です。",
+            "value_1": "4",
+            "value_2": "5",
+            "value_3": "高め",
+            "value_4": "実印・贈り物"
+          }
+        },
+        "material_4": {
+          "type": "_hl-material-compare-item",
+          "static": true,
+          "settings": {
+            "name": "縞水牛",
+            "color": "#CFC6B4",
+            "catch": "白地に入る縞模様が1本ずつ異なる、個性のある印材。",
+            "value_1": "4",
+            "value_2": "4",
+            "value_3": "やや高め",
+            "value_4": "銀行印・贈り物"
+          }
+        },
+        "material_5": {
+          "type": "_hl-material-compare-item",
+          "static": true,
+          "settings": {}
+        }
+      }
+    }
+  ]
+}
+{% endschema %}
