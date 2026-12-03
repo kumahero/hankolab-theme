@@ -6,11 +6,27 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "cart-section": {
       "type": "main-cart",
       "blocks": {
+        "hl_gift_wrap": {
+          "type": "hl-gift-wrap",
+          "settings": {
+            "heading": "ギフト包装・熨斗",
+            "description": "<p>贈り物用に包装し、ご希望により熨斗（のし）をお付けします。</p>",
+            "gift_product": "gift-wrap",
+            "omote_options": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿",
+            "scene_birth": "御出産祝",
+            "scene_celebration": "御祝",
+            "scene_wedding": "御結婚祝",
+            "padding-block-start": 24,
+            "padding-block-end": 0
+          },
+          "blocks": {}
+        },
         "cart-page-title": {
           "type": "_cart-title",
           "static": true,
@@ -19,6 +35,7 @@
             "show_count": true,
             "type_preset": "h4",
             "alignment": "left",
+            "text_color": "",
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -34,6 +51,12 @@
             "image_ratio": "portrait",
             "dividers": true,
             "vendor": false,
+            "input_style": "default",
+            "input_background_color": "{{ settings.color_palette.background }}",
+            "input_text_color": "{{ settings.color_palette.foreground }}",
+            "input_border_color": "{{ settings.color_palette.foreground }}",
+            "border_width": 1,
+            "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -47,24 +70,12 @@
           "settings": {
             "extend_summary": true,
             "background_color": "{{ settings.color_palette.color2 }}",
+            "text_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0
-          },
-          "blocks": {}
-        },
-        "hl_gift_wrap": {
-          "type": "hl-gift-wrap",
-          "settings": {
-            "heading": "ギフト包装・熨斗",
-            "description": "<p>贈り物用に包装し、ご希望により熨斗（のし）をお付けします。</p>",
-            "omote_options": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿",
-            "scene_birth": "御出産祝",
-            "scene_celebration": "御祝",
-            "scene_wedding": "御結婚祝",
-            "padding-block-start": 24,
-            "padding-block-end": 0
           },
           "blocks": {}
         }
@@ -75,6 +86,7 @@
       "settings": {
         "section_width": "page-width",
         "background_color": "{{ settings.color_palette.background }}",
+        "text_color": "",
         "padding-block-start": 24,
         "padding-block-end": 0
       }
@@ -102,11 +114,13 @@
             "height": "fit",
             "custom_height": 100,
             "background_media": "none",
+            "background_color": "",
             "video_position": "cover",
             "background_image_position": "cover",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -124,10 +138,12 @@
                 "alignment": "left",
                 "type_preset": "h4",
                 "font": "var(--font-body--family)",
+                "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -145,6 +161,10 @@
                 "label": "View all",
                 "open_in_new_tab": false,
                 "style_class": "link",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "link_text_color": "",
                 "width": "fit-content",
                 "custom_width": 100,
                 "width_mobile": "fit-content",
@@ -164,9 +184,11 @@
           "static": true,
           "settings": {
             "product_card_gap": 4,
+            "background_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -182,6 +204,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
+                "border_color": "",
                 "border_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
@@ -199,10 +222,12 @@
                 "alignment": "left",
                 "type_preset": "rte",
                 "font": "var(--font-body--family)",
+                "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -228,6 +253,7 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
+                "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
