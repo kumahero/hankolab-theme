@@ -6,7 +6,8 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "main": {
       "type": "product-information",
@@ -38,6 +39,7 @@
             "media_columns": "two",
             "image_gap": 4,
             "large_first_image": false,
+            "icons_style": "arrow",
             "slideshow_controls_style": "counter",
             "slideshow_mobile_controls_style": "dots",
             "thumbnail_position": "right",
@@ -116,6 +118,7 @@
                 "border_opacity": 100,
                 "border_color": "",
                 "border_radius": 0,
+                "link": "",
                 "open_in_new_tab": false,
                 "placeholder": "",
                 "padding-block-start": 0,
@@ -213,12 +216,41 @@
               },
               "blocks": {}
             },
+            "hl_engraving_form": {
+              "type": "hl-engraving-form",
+              "settings": {
+                "seal_type": "auto",
+                "heading": "彫刻内容の入力",
+                "intro": "<p>ご入力内容をもとに、職人が一本ずつ手作業で仕上げます。</p>",
+                "fonts": "印相体\n篆書体\n古印体\n行書体\n楷書体\n隷書体",
+                "fortunes": "金運\n仕事運\n健康運\n恋愛運\n家庭運\n対人運\n開運\n厄除け",
+                "size_jitsuin": "15mm",
+                "size_ginkouin": "13.5mm",
+                "size_mitomein": "12mm",
+                "case_product": ""
+              },
+              "blocks": {}
+            },
+            "hl_addon_picker": {
+              "type": "hl-addon-picker",
+              "settings": {
+                "seal_type": "auto",
+                "inkpad_product": "neri-shuniku",
+                "gift_product": "gift-wrap",
+                "omote_options": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿",
+                "scene_birth": "御出産祝",
+                "scene_celebration": "御祝",
+                "scene_wedding": "御結婚祝"
+              },
+              "blocks": {}
+            },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
                 "stacking": true,
                 "text_color": "",
                 "show_pickup_availability": false,
+                "show_physical_stores": true,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -296,31 +328,6 @@
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "hl_engraving_form": {
-              "type": "hl-engraving-form",
-              "settings": {
-                "seal_type": "auto",
-                "heading": "彫刻内容の入力",
-                "intro": "<p>ご入力内容をもとに、職人が一本ずつ手作業で仕上げます。</p>",
-                "fonts": "印相体\n篆書体\n古印体\n行書体\n楷書体\n隷書体",
-                "fortunes": "金運\n仕事運\n健康運\n恋愛運\n家庭運\n対人運\n開運\n厄除け",
-                "size_jitsuin": "15mm",
-                "size_ginkouin": "13.5mm",
-                "size_mitomein": "12mm"
-              },
-              "blocks": {}
-            },
-            "hl_addon_picker": {
-              "type": "hl-addon-picker",
-              "settings": {
-                "seal_type": "auto",
-                "omote_options": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿",
-                "scene_birth": "御出産祝",
-                "scene_celebration": "御祝",
-                "scene_wedding": "御結婚祝"
               },
               "blocks": {}
             }
