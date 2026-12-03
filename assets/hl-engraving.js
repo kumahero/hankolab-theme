@@ -356,3 +356,15 @@ export function applyScene(root, sceneMap, { readUrl = true } = {}) {
   const noshiYes = /** @type {HTMLInputElement | null} */ (root.querySelector('input[data-role="noshi"][value="あり"]'));
   if (noshiYes) noshiYes.checked = true;
 }
+
+/* ---------------------------------------------------------------- カート */
+
+/** カートを描いているセクション（カートページ・ドロワー）の ID */
+export const cartSectionIds = () =>
+  Array.from(
+    new Set(
+      Array.from(document.querySelectorAll('cart-items-component'))
+        .map((element) => /** @type {HTMLElement} */ (element).dataset.sectionId)
+        .filter(Boolean)
+    )
+  );
