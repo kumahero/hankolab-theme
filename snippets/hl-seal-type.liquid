@@ -1,6 +1,11 @@
 {%- doc -%}
   hankolab: 商品の印鑑の種類を出力する（jitsuin / ginkouin / mitomein / set、該当なしは空）。
-  setting が 'auto' または空の場合は、商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set で判定する。
+  setting が 'auto' または空の場合は、次の順で判定する。
+  1. 商品タグ hl-jitsuin / hl-ginkouin / hl-mitomein / hl-set
+     管理画面での入力の揺れ（大文字・全角英字・全角や長音のハイフン・前後の空白・空白や _ の区切り）は同じタグとして扱う。
+     複数付いている場合は hl-set を優先する（3本セットに単品のタグが残っていても、3本分のフォームを出すため）。
+  2. タグで判定できない場合は、商品タイプで判定する（docs/products-import.csv で登録する値）。
+     「実印」「銀行印」「認印」は完全一致、「セット」と「印」を含むもの（例: 印鑑セット）は 3本セット。
 
   @param {product} product - 対象の商品
   @param {string} [setting] - ブロック設定の値（'auto' / 'jitsuin' / 'ginkouin' / 'mitomein' / 'set'）
@@ -14,18 +19,48 @@
   if setting != blank and setting != 'auto'
     assign result = setting
   elsif product != blank
+    assign has_set = false
+    assign single = ''
     for tag in product.tags
-      case tag
-        when 'hl-jitsuin'
-          assign result = 'jitsuin'
-        when 'hl-ginkouin'
-          assign result = 'ginkouin'
-        when 'hl-mitomein'
-          assign result = 'mitomein'
+      comment
+        入力の揺れをそろえる: 小文字にし、全角英字を半角に、ハイフンの仲間・空白・_ を半角ハイフンにする
+      endcomment
+      assign normalized = tag | replace: '　', ' ' | strip | downcase
+      assign normalized = normalized | replace: 'ｈ', 'h' | replace: 'ｌ', 'l' | replace: 'ｊ', 'j' | replace: 'ｉ', 'i' | replace: 'ｔ', 't' | replace: 'ｓ', 's' | replace: 'ｕ', 'u' | replace: 'ｎ', 'n' | replace: 'ｇ', 'g' | replace: 'ｋ', 'k' | replace: 'ｏ', 'o' | replace: 'ｍ', 'm' | replace: 'ｅ', 'e'
+      assign normalized = normalized | replace: 'Ｈ', 'h' | replace: 'Ｌ', 'l' | replace: 'Ｊ', 'j' | replace: 'Ｉ', 'i' | replace: 'Ｔ', 't' | replace: 'Ｓ', 's' | replace: 'Ｕ', 'u' | replace: 'Ｎ', 'n' | replace: 'Ｇ', 'g' | replace: 'Ｋ', 'k' | replace: 'Ｏ', 'o' | replace: 'Ｍ', 'm' | replace: 'Ｅ', 'e'
+      assign normalized = normalized | replace: '－', '-' | replace: '‐', '-' | replace: '‑', '-' | replace: '–', '-' | replace: '—', '-' | replace: '―', '-' | replace: '−', '-' | replace: 'ー', '-' | replace: 'ｰ', '-' | replace: '＿', '-' | replace: '_', '-' | replace: ' ', '-' | replace: '--', '-'
+
+      case normalized
         when 'hl-set'
-          assign result = 'set'
+          assign has_set = true
+        when 'hl-jitsuin'
+          assign single = 'jitsuin'
+        when 'hl-ginkouin'
+          assign single = 'ginkouin'
+        when 'hl-mitomein'
+          assign single = 'mitomein'
       endcase
     endfor
+
+    if has_set
+      assign result = 'set'
+    elsif single != blank
+      assign result = single
+    else
+      assign product_type = product.type | strip
+      case product_type
+        when '実印'
+          assign result = 'jitsuin'
+        when '銀行印'
+          assign result = 'ginkouin'
+        when '認印'
+          assign result = 'mitomein'
+        else
+          if product_type contains 'セット' and product_type contains '印'
+            assign result = 'set'
+          endif
+      endcase
+    endif
   endif
   echo result
 -%}
