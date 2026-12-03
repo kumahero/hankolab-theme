@@ -1,0 +1,20 @@
+{%- doc -%}
+  hankolab: カートでの修正画面で使う選択肢（書体・希望運気・表書き）を、カンマ区切りで出力する。
+  商品ページのブロック設定（hl-engraving-form の fonts / fortunes、hl-addon-picker の omote_options）の初期値と同じ内容にしておく。
+  カートからは商品ページのブロック設定を読めないため、ここで持つ。
+  ブロック設定で選択肢を変えた場合も、注文済みの値（一覧にない書体・運気・表書き）はカートの修正画面で選択済みとして残る。
+
+  @param {string} list - 'fonts'（書体） / 'fortunes'（希望運気） / 'omote'（表書き）
+
+  @example
+  {%- capture fonts_csv -%}{% render 'hl-option-defaults', list: 'fonts' %}{%- endcapture -%}
+{%- enddoc -%}
+
+{%- case list -%}
+  {%- when 'fonts' -%}
+    印相体,篆書体,古印体,行書体,楷書体,隷書体
+  {%- when 'fortunes' -%}
+    金運,仕事運,健康運,恋愛運,家庭運,対人運,開運,厄除け
+  {%- when 'omote' -%}
+    御祝,御出産祝,御入学祝,御卒業祝,御成人祝,御就職祝,御結婚祝,寿
+{%- endcase -%}
