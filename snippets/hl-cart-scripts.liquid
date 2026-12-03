@@ -1,0 +1,15 @@
+{%- doc -%}
+  hankolab: カートの連動・修正の JS を、全ページで読み込む（layout/theme.liquid のカートドロワーの直後から読み込む）。
+
+  カートドロワーの中身は、商品の追加や数量の変更のたびに Ajax で描き直される。Horizon の描き直し（assets/morph.js）は、
+  中に含まれる <script> を実行しないため、カートの行の中（snippets/hl-engraving-edit.liquid）からだけ読み込むと、
+  ページを開いた時点でカートに印鑑がなかった場合（商品ページで追加してからドロワーを開いた場合など）に動かない。
+  - assets/hl-case-sync.js: 印鑑の行を削除・数量変更したときに、同じ _hl_group のケースの行を合わせる
+  - assets/hl-engraving-edit.js: カートの「彫刻内容を変更」「熨斗の内容を変更」ボタン
+  どちらも type="module" なので、同じ URL は1回しか実行されない。
+
+  @example
+  {% render 'hl-cart-scripts' %}
+{%- enddoc -%}
+<script src="{{ 'hl-case-sync.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<script src="{{ 'hl-engraving-edit.js' | asset_url }}" type="module" fetchpriority="low"></script>

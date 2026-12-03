@@ -151,6 +151,7 @@
     </div>
 
     {% render 'cart-drawer', render_wrapper: true %}
+    {%- render 'hl-cart-scripts' -%}{% comment %} hankolab: カートの JS は描き直しで実行されないため、ここから全ページで読み込む（docs/plan.md 決定事項29） {% endcomment %}
     {% render 'theme-drawer' %}
 
     {% render 'search-modal' %}
