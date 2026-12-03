@@ -11,9 +11,7 @@ import { StandardEvents } from '@shopify/events';
 import { ThemeEvents } from '@theme/events';
 import { formatMoney } from '@theme/money-formatting';
 import { registerCartProvider, readQuantity } from './hl-cart-add.js';
-
-const SCENES = ['birth', 'celebration', 'wedding'];
-const SCENE_STORAGE_KEY = 'hl:scene';
+import { syncNoshiFields, handleNoshiEvent, readNoshiProperties, applyScene } from './hl-engraving.js';
 
 class HlAddonPicker extends HTMLElement {
   /** @type {HTMLFormElement | null} */
@@ -56,7 +54,7 @@ class HlAddonPicker extends HTMLElement {
       onError: this.#onCartError,
     });
 
-    this.#applyScene();
+    applyScene(this, this.dataset);
     this.#syncGiftFields();
     this.#render();
     this.#refreshCartState();
@@ -72,34 +70,20 @@ class HlAddonPicker extends HTMLElement {
   /** @param {Event} event */
   #onChange = (event) => {
     const target = /** @type {HTMLInputElement} */ (event.target);
-    switch (target.dataset.role) {
-      case 'gift':
-      case 'noshi':
-      case 'omote':
-        this.#syncGiftFields();
-        break;
-      case 'omote-custom':
-        target.dataset.touched = 'true';
-        this.#validateOmoteCustom();
-        break;
-      default:
-        break;
-    }
+    // ギフト包装のオン・オフも熨斗の欄の表示に関わるため、ギフト包装・熨斗・表書きの変更はまとめて切り替える
+    if (['gift', 'noshi', 'omote'].includes(target.dataset.role ?? '')) this.#syncGiftFields();
+    else handleNoshiEvent(this, event);
     this.#render();
   };
 
   /** @param {Event} event */
   #onInput = (event) => {
-    const target = /** @type {HTMLInputElement} */ (event.target);
-    if (target.dataset.role === 'omote-custom') this.#validateOmoteCustom();
+    handleNoshiEvent(this, event);
   };
 
   /** @param {Event} event */
   #onInvalid = (event) => {
-    const target = /** @type {HTMLInputElement} */ (event.target);
-    if (target.dataset.role !== 'omote-custom') return;
-    target.dataset.touched = 'true';
-    this.#validateOmoteCustom();
+    handleNoshiEvent(this, event);
   };
 
   /** @param {Event} event */
@@ -193,72 +177,14 @@ class HlAddonPicker extends HTMLElement {
 
   /* ---------------------------------------------------------------- ギフト包装・熨斗 */
 
-  /** ギフト包装・熨斗の入力欄の表示と、入力チェックの対象を切り替える */
+  /**
+   * ギフト包装・熨斗の入力欄の表示と、入力チェックの対象を切り替える。
+   * 熨斗の欄（表書き・名入れ・のしの掛け方）の切り替えと入力チェックは hl-engraving.js（カートと共通）
+   */
   #syncGiftFields() {
     const giftOn = Boolean(this.#giftBox()?.checked) && !this.giftInCart;
-    const noshiOn = giftOn && this.#checkedValue('noshi') === 'あり';
-    const omote = /** @type {HTMLSelectElement | null} */ (this.querySelector('[data-role="omote"]'));
-    const customOn = noshiOn && omote?.value === '__custom';
-
     this.#toggle('[data-gift-fields]', giftOn);
-    this.#toggle('[data-noshi-fields]', noshiOn);
-    this.#toggle('[data-omote-custom-field]', customOn);
-
-    // 非表示の入力欄は無効化し、送信時の入力チェックの対象から外す
-    if (omote) omote.disabled = !noshiOn;
-    const noshiName = /** @type {HTMLInputElement | null} */ (this.querySelector('[data-role="noshi-name"]'));
-    if (noshiName) noshiName.disabled = !noshiOn;
-    const custom = this.#omoteCustomInput();
-    if (custom) {
-      custom.disabled = !customOn;
-      this.#validateOmoteCustom();
-    }
-  }
-
-  #validateOmoteCustom() {
-    const input = this.#omoteCustomInput();
-    if (!input) return;
-    const value = input.value.trim();
-    let message = '';
-    if (!input.disabled && value === '') message = '表書きを入力してください。';
-    else if (!input.disabled && /[<>{}]/.test(value)) message = '記号（< > { }）は使えません。';
-    input.setCustomValidity(message);
-
-    const show = message !== '' && input.dataset.touched === 'true';
-    input.setAttribute('aria-invalid', show ? 'true' : 'false');
-    const error = this.querySelector(`#${CSS.escape(input.id)}-error`);
-    if (error instanceof HTMLElement) {
-      error.textContent = show ? message : '';
-      error.hidden = !show;
-    }
-  }
-
-  /** トップの「お祝いから選ぶ」から来た場合、表書きの初期値をシーンに合わせる */
-  #applyScene() {
-    let scene = new URLSearchParams(window.location.search).get('scene') ?? '';
-    try {
-      if (SCENES.includes(scene)) sessionStorage.setItem(SCENE_STORAGE_KEY, scene);
-      else scene = sessionStorage.getItem(SCENE_STORAGE_KEY) ?? '';
-    } catch {
-      // sessionStorage が使えない環境では URL のみで判定する
-    }
-    if (!SCENES.includes(scene)) return;
-
-    const omoteValue = this.dataset[`scene${scene.charAt(0).toUpperCase()}${scene.slice(1)}`];
-    const omote = /** @type {HTMLSelectElement | null} */ (this.querySelector('[data-role="omote"]'));
-    if (!omote || !omoteValue) return;
-
-    const option = Array.from(omote.options).find((item) => item.value === omoteValue);
-    if (option) {
-      omote.value = omoteValue;
-    } else {
-      omote.value = '__custom';
-      const custom = this.#omoteCustomInput();
-      if (custom) custom.value = omoteValue;
-    }
-    // 熨斗は「あり」を初期値にする（ギフト包装自体は有料のため、お客様の操作で選んでもらう）
-    const noshiYes = /** @type {HTMLInputElement | null} */ (this.querySelector('input[data-role="noshi"][value="あり"]'));
-    if (noshiYes) noshiYes.checked = true;
+    syncNoshiFields(this, giftOn);
   }
 
   /* ---------------------------------------------------------------- 合計 */
@@ -324,19 +250,7 @@ class HlAddonPicker extends HTMLElement {
 
     const gift = this.#selectedGift();
     if (gift) {
-      /** @type {Record<string, string>} */
-      const properties = { _hl_addon: 'gift' };
-      const noshi = this.#checkedValue('noshi') || 'なし';
-      properties['熨斗'] = noshi;
-      if (noshi === 'あり') {
-        const omote = /** @type {HTMLSelectElement | null} */ (this.querySelector('[data-role="omote"]'));
-        const omoteValue = omote?.value === '__custom' ? this.#omoteCustomInput()?.value.trim() : omote?.value;
-        const name = /** @type {HTMLInputElement | null} */ (this.querySelector('[data-role="noshi-name"]'))?.value.trim();
-        if (omoteValue) properties['表書き'] = omoteValue;
-        if (name) properties['名入れ'] = name;
-        properties['のしの掛け方'] = this.#checkedValue('noshi-type') || '内のし';
-      }
-      items.push({ id: gift.id, quantity: 1, properties });
+      items.push({ id: gift.id, quantity: 1, properties: { _hl_addon: 'gift', ...readNoshiProperties(this) } });
     }
     return items;
   };
@@ -370,15 +284,6 @@ class HlAddonPicker extends HTMLElement {
 
   #giftBox() {
     return /** @type {HTMLInputElement | null} */ (this.querySelector('input[data-role="gift"]'));
-  }
-
-  #omoteCustomInput() {
-    return /** @type {HTMLInputElement | null} */ (this.querySelector('[data-role="omote-custom"]'));
-  }
-
-  /** @param {string} role */
-  #checkedValue(role) {
-    return /** @type {HTMLInputElement | null} */ (this.querySelector(`input[data-role="${role}"]:checked`))?.value ?? '';
   }
 
   /** @param {string} selector @param {boolean} show */
