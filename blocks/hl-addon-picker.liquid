@@ -91,74 +91,8 @@
         <p class="hl-addon__hint" data-gift-in-cart hidden>ギフト包装はカートに追加済みです（ご注文全体で1つ）。</p>
 
         <div class="hl-addon__gift-fields" data-gift-fields hidden>
-          <div class="hl-addon__field">
-            <p class="hl-addon__label" id="{{ uid }}-noshi-label">熨斗（のし）</p>
-            <div class="hl-addon__pills" role="radiogroup" aria-labelledby="{{ uid }}-noshi-label">
-              <label class="hl-addon__pill">
-                <input type="radio" name="{{ uid }}-noshi" value="なし" data-role="noshi" checked>
-                <span>なし</span>
-              </label>
-              <label class="hl-addon__pill">
-                <input type="radio" name="{{ uid }}-noshi" value="あり" data-role="noshi">
-                <span>あり</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="hl-addon__noshi-fields" data-noshi-fields hidden>
-            <div class="hl-addon__field">
-              <label for="{{ uid }}-omote">表書き</label>
-              <select id="{{ uid }}-omote" form="{{ form_id }}" data-role="omote" disabled>
-                {%- for option in omote_options -%}
-                  {%- assign option_name = option | strip -%}
-                  {%- if option_name != blank -%}
-                    <option value="{{ option_name | escape }}">{{ option_name | escape }}</option>
-                  {%- endif -%}
-                {%- endfor -%}
-                <option value="__custom">その他（自由入力）</option>
-              </select>
-            </div>
-            <div class="hl-addon__field" data-omote-custom-field hidden>
-              <label for="{{ uid }}-omote-custom">表書き（自由入力）<span class="hl-addon__req">必須</span></label>
-              <input
-                id="{{ uid }}-omote-custom"
-                type="text"
-                form="{{ form_id }}"
-                data-role="omote-custom"
-                maxlength="10"
-                required
-                disabled
-                aria-describedby="{{ uid }}-omote-custom-error"
-              >
-              <p class="hl-addon__error" id="{{ uid }}-omote-custom-error" data-error hidden></p>
-            </div>
-            <div class="hl-addon__field">
-              <label for="{{ uid }}-noshi-name">名入れ<span class="hl-addon__note">（贈り主のお名前・任意）</span></label>
-              <input
-                id="{{ uid }}-noshi-name"
-                type="text"
-                form="{{ form_id }}"
-                data-role="noshi-name"
-                maxlength="20"
-                placeholder="例: 山田一郎"
-                disabled
-              >
-            </div>
-            <div class="hl-addon__field">
-              <p class="hl-addon__label" id="{{ uid }}-noshi-type-label">のしの掛け方</p>
-              <div class="hl-addon__pills" role="radiogroup" aria-labelledby="{{ uid }}-noshi-type-label">
-                <label class="hl-addon__pill">
-                  <input type="radio" name="{{ uid }}-noshi-type" value="内のし" data-role="noshi-type" checked>
-                  <span>内のし</span>
-                </label>
-                <label class="hl-addon__pill">
-                  <input type="radio" name="{{ uid }}-noshi-type" value="外のし" data-role="noshi-type">
-                  <span>外のし</span>
-                </label>
-              </div>
-              <p class="hl-addon__hint">内のし: 包装紙の内側に掛けます（配送向き）／外のし: 包装紙の外側に掛けます（手渡し向き）</p>
-            </div>
-          </div>
+          {%- comment -%} 熨斗の入力欄（カートでのギフト包装の追加・内容変更と共通の部品） {%- endcomment -%}
+          {%- render 'hl-gift-fields', uid: uid, omote_options: omote_options, form_id: form_id -%}
         </div>
       </fieldset>
     {%- endif -%}
@@ -255,16 +189,6 @@
     font-weight: 400;
   }
 
-  .hl-addon__req {
-    margin-left: 6px;
-    padding: 0 6px;
-    border-radius: 4px;
-    background: var(--hl-accent);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 400;
-  }
-
   .hl-addon__list {
     display: flex;
     flex-direction: column;
@@ -316,79 +240,10 @@
     white-space: nowrap;
   }
 
-  .hl-addon__gift-fields,
-  .hl-addon__noshi-fields {
+  .hl-addon__gift-fields {
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-
-  .hl-addon__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .hl-addon__label,
-  .hl-addon__field > label {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  /* iOS で拡大されないよう 16px 以上・高さ 44px 以上 */
-  .hl-addon input[type='text'],
-  .hl-addon select {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
-    border-radius: 6px;
-    background: var(--color-input-background, #fff);
-    color: var(--color-input-text, inherit);
-    font-size: 16px;
-  }
-
-  .hl-addon input[aria-invalid='true'] {
-    border-color: var(--hl-accent);
-  }
-
-  .hl-addon__pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .hl-addon__pill {
-    position: relative;
-    cursor: pointer;
-  }
-
-  .hl-addon__pill input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .hl-addon__pill span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 64px;
-    min-height: 44px;
-    padding: 6px 14px;
-    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
-    border-radius: 999px;
-  }
-
-  .hl-addon__pill input:checked + span {
-    border-color: var(--hl-accent);
-    background: var(--hl-accent);
-    color: #fff;
-  }
-
-  .hl-addon__pill input:focus-visible + span {
-    outline: 2px solid var(--hl-accent);
-    outline-offset: 2px;
   }
 
   .hl-addon__hint {

@@ -1,0 +1,513 @@
+{%- doc -%}
+  hankolab: カートの行に「彫刻内容を変更」「熨斗の内容を変更」ボタンと、修正用のダイアログを出す。
+  - 印鑑の行（_hl_addon がなく、彫刻文字を持つ行）: 書体・彫り方・縦横・彫刻文字・希望運気を変更できる。3本セットは3本分
+  - ギフト包装の行（_hl_addon が gift）: 熨斗の有無・表書き・名入れ・のしの掛け方を変更できる
+  素材・サイズ（バリエーション）は変えない。保存は assets/hl-engraving-edit.js が /cart/change.js で行う。
+  カートの行は Horizon のカートフォーム（#cart-form）の中にあり form を入れ子にできないため、
+  ダイアログは <template> に入れておき、開くときに JS が body の直下に複製する。
+  入力欄は商品ページと共通の部品（snippets/hl-engraving-fields.liquid・snippets/hl-gift-fields.liquid）。
+  仕様: docs/plan.md「カートでの彫刻文字の修正」
+
+  @param {object} item - カートの行（line_item）
+  @param {string} [context] - 'drawer'（カートドロワー）または省略（カートページ）
+
+  @example
+  {% render 'hl-engraving-edit', item: item, context: context %}
+{%- enddoc -%}
+
+{%- liquid
+  assign addon = item.properties['_hl_addon']
+  assign kind = ''
+  assign stamp_keys = ''
+
+  if addon == 'gift'
+    assign kind = 'gift'
+  elsif addon == blank
+    capture seal_type
+      render 'hl-seal-type', product: item.product
+    endcapture
+    assign seal_type = seal_type | strip
+    if seal_type == blank and item.properties['【実印】彫刻文字'] != blank
+      assign seal_type = 'set'
+    endif
+
+    if seal_type == 'set'
+      if item.properties['【実印】彫刻文字'] != blank
+        assign stamp_keys = 'jitsuin,ginkouin,mitomein' | split: ','
+        assign kind = 'seal'
+      endif
+    elsif seal_type != blank and item.properties['彫刻文字'] != blank
+      assign stamp_keys = seal_type | split: ','
+      assign kind = 'seal'
+    endif
+  endif
+
+  assign place = context | default: 'page'
+  assign uid = 'hl-edit-' | append: place | append: '-' | append: item.key | handleize
+
+  comment
+    カートドロワーでは、ギフト包装がまだなければ最初の印鑑の行にカートページへの案内を出す
+  endcomment
+  assign show_gift_link = false
+  if place == 'drawer' and kind == 'seal'
+    assign first_seal_key = ''
+    assign has_gift = false
+    for cart_item in cart.items
+      if cart_item.properties['_hl_addon'] == 'gift'
+        assign has_gift = true
+      elsif first_seal_key == blank and cart_item.properties['_hl_addon'] == blank and cart_item.properties['_hl_group'] != blank
+        assign first_seal_key = cart_item.key
+      endif
+    endfor
+    if has_gift == false and first_seal_key == item.key
+      assign show_gift_link = true
+    endif
+  endif
+-%}
+
+{%- if kind != blank -%}
+  <hl-engraving-edit
+    class="hl-edit"
+    data-kind="{{ kind }}"
+    data-context="{{ place }}"
+    data-line-key="{{ item.key }}"
+    {% if kind == 'seal' %}data-group="{{ item.properties['_hl_group'] | escape }}"{% endif %}
+  >
+    <button
+      type="button"
+      class="hl-edit__open"
+      data-open
+      aria-haspopup="dialog"
+    >
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.6 12l-2.8.8.8-2.8 7.7-7.7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>
+      {%- if kind == 'seal' -%}彫刻内容を変更{%- else -%}熨斗の内容を変更{%- endif -%}
+    </button>
+
+    {%- if show_gift_link -%}
+      <a class="hl-edit__gift-link" href="{{ routes.cart_url }}#hl-gift-wrap">ギフト包装・熨斗はカートページで追加できます</a>
+    {%- endif -%}
+
+    <template data-dialog-template>
+      <dialog class="hl-edit__dialog" aria-labelledby="{{ uid }}-title">
+        <form class="hl-edit__form" data-edit-form>
+          <div class="hl-edit__header">
+            <h2 class="hl-edit__title" id="{{ uid }}-title">
+              {%- if kind == 'seal' -%}彫刻内容の変更{%- else -%}熨斗の内容の変更{%- endif -%}
+            </h2>
+            <button type="button" class="hl-edit__close" data-close aria-label="閉じる">
+              <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          {%- if kind == 'seal' -%}
+            {%- liquid
+              comment
+                選択肢は商品ページのブロック設定の初期値と同じ。一覧にない注文済みの値は末尾に足して選択済みのまま残す
+              endcomment
+              capture fonts_csv
+                render 'hl-option-defaults', list: 'fonts'
+              endcapture
+              capture fortunes_csv
+                render 'hl-option-defaults', list: 'fortunes'
+              endcapture
+              assign fonts_csv = fonts_csv | strip
+              assign fortunes_csv = fortunes_csv | strip
+
+              for key in stamp_keys
+                assign prefix = ''
+                if stamp_keys.size > 1
+                  case key
+                    when 'jitsuin'
+                      assign prefix = '【実印】'
+                    when 'ginkouin'
+                      assign prefix = '【銀行印】'
+                    when 'mitomein'
+                      assign prefix = '【認印】'
+                  endcase
+                endif
+                assign key_font = prefix | append: '書体'
+                assign key_fortune = prefix | append: '希望運気'
+                assign fonts_check = fonts_csv | split: ','
+                assign current_font = item.properties[key_font] | strip
+                if current_font != blank
+                  unless fonts_check contains current_font
+                    assign fonts_csv = fonts_csv | append: ',' | append: current_font
+                  endunless
+                endif
+                assign current_fortunes = item.properties[key_fortune] | default: '' | split: '、'
+                for current_fortune in current_fortunes
+                  assign fortune_name = current_fortune | strip
+                  assign fortunes_check = fortunes_csv | split: ','
+                  if fortune_name != blank and fortune_name != '職人におまかせ'
+                    unless fortunes_check contains fortune_name
+                      assign fortunes_csv = fortunes_csv | append: ',' | append: fortune_name
+                    endunless
+                  endif
+                endfor
+              endfor
+              assign fonts = fonts_csv | split: ','
+              assign fortunes = fortunes_csv | split: ','
+            -%}
+            <div class="hl-edit__body hl-engrave">
+              <div class="hl-edit__product">
+                <p class="hl-edit__product-title">{{ item.product.title | escape }}</p>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="hl-edit__product-variant">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+              </div>
+              <p class="hl-edit__notice">
+                素材・サイズはここでは変更できません。変更する場合は、この商品をカートから削除して、商品ページで選び直してください。
+              </p>
+
+              {%- for key in stamp_keys -%}
+                {%- liquid
+                  assign prefix = ''
+                  case key
+                    when 'jitsuin'
+                      assign stamp_label = '実印'
+                    when 'ginkouin'
+                      assign stamp_label = '銀行印'
+                    when 'mitomein'
+                      assign stamp_label = '認印'
+                  endcase
+                  if stamp_keys.size > 1
+                    assign prefix = '【' | append: stamp_label | append: '】'
+                  endif
+                  assign key_size = prefix | append: 'サイズ'
+                  assign key_font = prefix | append: '書体'
+                  assign key_style = prefix | append: '彫り方'
+                  assign key_direction = prefix | append: '縦横'
+                  assign key_text = prefix | append: '彫刻文字'
+                  assign key_fortune = prefix | append: '希望運気'
+                  assign size_text = item.properties[key_size]
+                  assign sid = uid | append: '-' | append: key
+                -%}
+                <fieldset class="hl-edit__stamp" data-stamp="{{ key }}">
+                  <legend class="hl-edit__legend">
+                    {%- if stamp_keys.size > 1 -%}
+                      {{ stamp_label }}{% if size_text != blank %}（{{ size_text | escape }}）{% endif %}
+                    {%- else -%}
+                      {{ stamp_label }}の彫刻内容
+                    {%- endif -%}
+                  </legend>
+                  {%- render 'hl-engraving-fields',
+                    key: key,
+                    sid: sid,
+                    fonts: fonts,
+                    fortunes: fortunes,
+                    prefix: prefix,
+                    font: item.properties[key_font],
+                    style: item.properties[key_style],
+                    direction: item.properties[key_direction],
+                    text: item.properties[key_text],
+                    fortune: item.properties[key_fortune],
+                    text_hint: '漢字・ひらがな・カタカナ・英字で入力してください。'
+                  -%}
+                </fieldset>
+              {%- endfor -%}
+
+              <p class="hl-edit__error" data-submit-error role="alert" hidden></p>
+            </div>
+          {%- else -%}
+            {%- liquid
+              capture omote_csv
+                render 'hl-option-defaults', list: 'omote'
+              endcapture
+              assign omote_options = omote_csv | strip | split: ','
+            -%}
+            <div class="hl-edit__body hl-addon">
+              <div class="hl-edit__product">
+                <p class="hl-edit__product-title">{{ item.product.title | escape }}</p>
+              </div>
+              {%- render 'hl-gift-fields',
+                uid: uid,
+                omote_options: omote_options,
+                noshi: item.properties['熨斗'],
+                omote: item.properties['表書き'],
+                noshi_name: item.properties['名入れ'],
+                noshi_type: item.properties['のしの掛け方']
+              -%}
+              <p class="hl-edit__error" data-submit-error role="alert" hidden></p>
+            </div>
+          {%- endif -%}
+
+          <div class="hl-edit__footer">
+            <button type="button" class="hl-edit__button hl-edit__button--secondary" data-close>キャンセル</button>
+            <button type="submit" class="hl-edit__button hl-edit__button--primary" data-save>変更を保存</button>
+          </div>
+        </form>
+      </dialog>
+    </template>
+  </hl-engraving-edit>
+  <script src="{{ 'hl-engraving-edit.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: カートでの彫刻内容・熨斗の修正（モバイルファースト: 375px 基準） */
+  /* ダイアログは body の直下に複製されるため、配色の変数はダイアログにも持たせる */
+  .hl-edit,
+  .hl-edit__dialog {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+  }
+
+  .hl-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 8px;
+  }
+
+  /* カートの行の中に置くボタン: 文字は小さめでもタップ領域は 44px 以上 */
+  .hl-edit__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .hl-edit__open:hover {
+    border-color: var(--hl-accent);
+  }
+
+  .hl-edit__open:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-edit__gift-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ダイアログ: スマホは画面下から出るシート、PC は中央のパネル */
+  html:has(.hl-edit__dialog[open]) {
+    overflow: hidden;
+  }
+
+  .hl-edit__dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--color-background, #fff);
+    color: var(--color-foreground, inherit);
+    overflow: hidden;
+  }
+
+  .hl-edit__dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .hl-edit__dialog[open] {
+    display: flex;
+  }
+
+  .hl-edit__form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: inherit;
+    margin: 0;
+  }
+
+  .hl-edit__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.12);
+  }
+
+  .hl-edit__title {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .hl-edit__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .hl-edit__close:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: -2px;
+  }
+
+  /* 商品ページ上のカートドロワーでは .hl-engrave / .hl-addon のレイアウト指定も読み込まれるため、こちらで固定する */
+  .hl-edit__body.hl-engrave,
+  .hl-edit__body.hl-addon {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 16px;
+    width: auto;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-edit__product-title,
+  .hl-edit__product-variant {
+    margin: 0;
+  }
+
+  .hl-edit__product-title {
+    font-weight: 700;
+  }
+
+  .hl-edit__product-variant {
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+    font-size: 14px;
+  }
+
+  .hl-edit__notice {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgb(var(--color-foreground-rgb) / 0.05);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hl-edit__stamp {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.15);
+    border-radius: 8px;
+  }
+
+  .hl-edit__legend {
+    padding: 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .hl-edit__error {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .hl-edit__error[hidden] {
+    display: none;
+  }
+
+  .hl-edit__footer {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.12);
+  }
+
+  .hl-edit__button {
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid var(--hl-accent);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hl-edit__button--primary {
+    background: var(--hl-accent);
+    color: #fff;
+  }
+
+  .hl-edit__button--secondary {
+    border-color: rgb(var(--color-foreground-rgb) / 0.35);
+    background: transparent;
+    color: inherit;
+  }
+
+  .hl-edit__button:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-edit__button[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-edit__dialog {
+      width: min(560px, calc(100% - 48px));
+      max-height: min(760px, calc(100dvh - 48px));
+      margin: auto;
+      border-radius: 12px;
+    }
+
+    .hl-edit__body.hl-engrave,
+    .hl-edit__body.hl-addon {
+      padding: 20px 24px;
+    }
+
+    .hl-edit__header {
+      padding-left: 24px;
+    }
+
+    .hl-edit__footer {
+      padding: 12px 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hl-edit__dialog[open] {
+      animation: hl-edit-in 0.2s ease-out;
+    }
+
+    @keyframes hl-edit-in {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+    }
+  }
+{% endstylesheet %}

@@ -1,0 +1,345 @@
+{%- doc -%}
+  hankolab: 印鑑1本分の彫刻内容の入力欄（書体／彫り方／縦彫り・横彫り／彫刻文字／希望運気）。
+  商品ページの入力フォーム（blocks/hl-engraving-form.liquid）と、カートでの修正（snippets/hl-engraving-edit.liquid）で共通。
+  入力チェック・組み合わせ制限・運気の排他選択は assets/hl-engraving.js が data-role を目印に行う。
+  値（font など）を渡すと、その内容を選んだ状態で表示する（カートでの修正用）。渡さなければ商品ページの初期値になる。
+
+  @param {string} key - 印鑑の種類（jitsuin / ginkouin / mitomein）
+  @param {string} sid - 入力欄の ID の接頭辞（ページ内で一意）
+  @param {string[]} fonts - 書体の一覧
+  @param {string[]} fortunes - 希望運気の一覧（「職人におまかせ」は自動で追加）
+  @param {string} [prefix] - Properties のキーの接頭辞（3本セットは「【実印】」など）
+  @param {string} [form_id] - 入力欄を紐づける form の ID（商品フォームの外に置く場合）
+  @param {string} [font] - 選択中の書体
+  @param {string} [style] - 選択中の彫り方
+  @param {string} [direction] - 選択中の縦彫り／横彫り
+  @param {string} [text] - 彫刻文字
+  @param {string} [fortune] - 希望運気（「、」区切り、または「職人におまかせ」）
+  @param {string} [text_hint] - 彫刻文字の下の説明（省略時は商品ページ用の文言）
+
+  @example
+  {% render 'hl-engraving-fields', key: 'jitsuin', sid: sid, fonts: fonts, fortunes: fortunes, prefix: prefix, form_id: form_id %}
+{%- enddoc -%}
+
+{%- liquid
+  case key
+    when 'jitsuin'
+      assign styles = 'フルネーム,姓のみ' | split: ','
+    when 'ginkouin'
+      assign styles = '姓のみ,名のみ' | split: ','
+    else
+      assign styles = '姓のみ' | split: ','
+  endcase
+
+  comment
+    彫り方: 渡された値がこの印鑑で選べないもの（空を含む）なら、最初の選択肢にする
+  endcomment
+  assign selected_style = styles.first
+  if styles contains style
+    assign selected_style = style
+  endif
+
+  comment
+    横彫りは銀行印の「名のみ」だけ（docs/plan.md 決定事項18）
+  endcomment
+  assign horizontal_allowed = false
+  if key == 'ginkouin' and selected_style == '名のみ'
+    assign horizontal_allowed = true
+  endif
+  assign selected_direction = '縦彫り'
+  if horizontal_allowed and direction == '横彫り'
+    assign selected_direction = '横彫り'
+  endif
+
+  assign selected_font = font | strip
+
+  comment
+    希望運気: 一覧にある運気だけを選択状態にする（最大3つ）。1つもなければ「職人におまかせ」
+  endcomment
+  assign fortune_list = fortune | default: '' | split: '、'
+  assign selected_fortune_count = 0
+  for fortune_item in fortunes
+    assign fortune_name = fortune_item | strip
+    if fortune_name != blank and fortune_list contains fortune_name and selected_fortune_count < 3
+      assign selected_fortune_count = selected_fortune_count | plus: 1
+    endif
+  endfor
+  assign omakase = false
+  if selected_fortune_count == 0
+    assign omakase = true
+  endif
+-%}
+
+{%- capture form_attr -%}{% if form_id != blank %} form="{{ form_id }}"{% endif %}{%- endcapture -%}
+
+{%- comment -%} 書体 {%- endcomment -%}
+<div class="hl-engrave__field" role="radiogroup" aria-labelledby="{{ sid }}-font-label">
+  <p class="hl-engrave__label" id="{{ sid }}-font-label">書体</p>
+  <div class="hl-engrave__pills">
+    {%- for font_item in fonts -%}
+      {%- assign font_name = font_item | strip -%}
+      {%- if font_name != blank -%}
+        {%- if selected_font == blank -%}{%- assign selected_font = font_name -%}{%- endif -%}
+        <label class="hl-engrave__pill">
+          <input type="radio"{{ form_attr }} name="properties[{{ prefix }}書体]" value="{{ font_name | escape }}"
+            {% if font_name == selected_font %}checked{% endif %}>
+          <span>{{ font_name | escape }}</span>
+        </label>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{%- comment -%} 彫り方（選択肢が1つなら表示のみ） {%- endcomment -%}
+<div class="hl-engrave__field">
+  <p class="hl-engrave__label" id="{{ sid }}-style-label">彫り方</p>
+  {%- if styles.size > 1 -%}
+    <div class="hl-engrave__pills" role="radiogroup" aria-labelledby="{{ sid }}-style-label">
+      {%- for style_item in styles -%}
+        <label class="hl-engrave__pill">
+          <input type="radio"{{ form_attr }} name="properties[{{ prefix }}彫り方]" value="{{ style_item }}"
+            data-role="style" {% if style_item == selected_style %}checked{% endif %}>
+          <span>{{ style_item }}</span>
+        </label>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="hl-engrave__static">{{ styles.first }}</p>
+    <input type="hidden"{{ form_attr }} name="properties[{{ prefix }}彫り方]" value="{{ styles.first }}" data-role="style">
+  {%- endif -%}
+</div>
+
+{%- comment -%} 縦彫り／横彫り（横彫りは銀行印の「名のみ」だけ） {%- endcomment -%}
+<div class="hl-engrave__field">
+  <p class="hl-engrave__label" id="{{ sid }}-dir-label">縦彫り／横彫り</p>
+  {%- if key == 'ginkouin' -%}
+    <div class="hl-engrave__pills" role="radiogroup" aria-labelledby="{{ sid }}-dir-label">
+      <label class="hl-engrave__pill">
+        <input type="radio"{{ form_attr }} name="properties[{{ prefix }}縦横]" value="縦彫り" data-role="direction"
+          {% if selected_direction == '縦彫り' %}checked{% endif %}>
+        <span>縦彫り</span>
+      </label>
+      <label class="hl-engrave__pill">
+        <input type="radio"{{ form_attr }} name="properties[{{ prefix }}縦横]" value="横彫り" data-role="direction"
+          {% if selected_direction == '横彫り' %}checked{% endif %}
+          {% unless horizontal_allowed %}disabled{% endunless %}>
+        <span>横彫り</span>
+      </label>
+    </div>
+    <p class="hl-engrave__hint" data-direction-hint {% if horizontal_allowed %}hidden{% endif %}>横彫りは「名のみ」のときに選べます。</p>
+  {%- else -%}
+    <p class="hl-engrave__static">縦彫り</p>
+    <input type="hidden"{{ form_attr }} name="properties[{{ prefix }}縦横]" value="縦彫り">
+  {%- endif -%}
+</div>
+
+{%- comment -%} 彫刻文字 {%- endcomment -%}
+<div class="hl-engrave__field">
+  <label for="{{ sid }}-text">彫刻文字<span class="hl-engrave__req">必須</span></label>
+  <input
+    id="{{ sid }}-text"
+    type="text"
+    {{- form_attr }}
+    name="properties[{{ prefix }}彫刻文字]"
+    {% if text != blank %}value="{{ text | escape }}"{% endif %}
+    data-role="engrave-text"
+    required
+    autocomplete="off"
+    aria-describedby="{{ sid }}-text-hint {{ sid }}-text-error"
+  >
+  <p class="hl-engrave__hint" id="{{ sid }}-text-hint" data-text-hint>
+    {{- text_hint | default: 'お名前と彫り方から自動で入力されます。変更もできます。' -}}
+  </p>
+  <p class="hl-engrave__error" id="{{ sid }}-text-error" data-error hidden></p>
+</div>
+
+{%- comment -%} 希望運気（最大3つ／職人におまかせは排他） {%- endcomment -%}
+<fieldset class="hl-engrave__fortunes">
+  <legend class="hl-engrave__label">希望運気<span class="hl-engrave__note">（最大3つまで）</span></legend>
+  <div class="hl-engrave__pills">
+    {%- assign checked_count = 0 -%}
+    {%- for fortune_item in fortunes -%}
+      {%- assign fortune_name = fortune_item | strip -%}
+      {%- if fortune_name != blank -%}
+        {%- liquid
+          assign fortune_checked = false
+          if fortune_list contains fortune_name and checked_count < 3
+            assign fortune_checked = true
+            assign checked_count = checked_count | plus: 1
+          endif
+        -%}
+        <label class="hl-engrave__pill">
+          <input type="checkbox" value="{{ fortune_name | escape }}" data-role="fortune"
+            {% if fortune_checked %}checked{% elsif selected_fortune_count >= 3 %}disabled{% endif %}>
+          <span>{{ fortune_name | escape }}</span>
+        </label>
+      {%- endif -%}
+    {%- endfor -%}
+    <label class="hl-engrave__pill hl-engrave__pill--wide">
+      <input type="checkbox" value="職人におまかせ" data-role="fortune-omakase" {% if omakase %}checked{% endif %}>
+      <span>職人におまかせ</span>
+    </label>
+  </div>
+  <p class="hl-engrave__hint" data-fortune-status aria-live="polite"></p>
+  {%- liquid
+    assign fortune_value = '職人におまかせ'
+    if omakase == false
+      assign fortune_value = ''
+      assign joined = 0
+      for fortune_item in fortunes
+        assign fortune_name = fortune_item | strip
+        if fortune_name != blank and fortune_list contains fortune_name and joined < 3
+          if joined > 0
+            assign fortune_value = fortune_value | append: '、'
+          endif
+          assign fortune_value = fortune_value | append: fortune_name
+          assign joined = joined | plus: 1
+        endif
+      endfor
+    endif
+  -%}
+  <input type="hidden"{{ form_attr }} name="properties[{{ prefix }}希望運気]" value="{{ fortune_value | escape }}" data-output="fortune">
+</fieldset>
+
+{% stylesheet %}
+  /* hankolab: 彫刻内容の入力欄の部品（商品ページの入力フォームとカートでの修正で共通。モバイルファースト: 375px 基準） */
+  .hl-engrave {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hl-engrave__fortunes {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .hl-engrave__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .hl-engrave__label,
+  .hl-engrave__field > label {
+    margin: 0;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .hl-engrave__req {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--hl-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    vertical-align: 1px;
+  }
+
+  .hl-engrave__note {
+    color: var(--hl-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* iOS で拡大されないよう入力欄は 16px 以上・高さ 44px 以上 */
+  .hl-engrave input[type='text'],
+  .hl-engrave textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
+    border-radius: 6px;
+    background: var(--color-input-background, #fff);
+    color: var(--color-input-text, inherit);
+    font-size: 16px;
+  }
+
+  .hl-engrave input[type='text'][aria-invalid='true'],
+  .hl-engrave textarea[aria-invalid='true'] {
+    border-color: var(--hl-accent);
+  }
+
+  .hl-engrave__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hl-engrave__pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .hl-engrave__pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hl-engrave__pill span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .hl-engrave__pill input:checked + span {
+    border-color: var(--hl-accent);
+    background: var(--hl-accent);
+    color: #fff;
+  }
+
+  .hl-engrave__pill input:focus-visible + span {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-engrave__pill input:disabled + span {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .hl-engrave__static {
+    margin: 0;
+  }
+
+  .hl-engrave__hint {
+    margin: 0;
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hl-engrave__hint:empty {
+    display: none;
+  }
+
+  .hl-engrave__hint[hidden],
+  .hl-engrave__error[hidden],
+  .hl-engrave__submit-error[hidden] {
+    display: none;
+  }
+
+  .hl-engrave__error,
+  .hl-engrave__submit-error {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+{% endstylesheet %}

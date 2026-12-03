@@ -1,0 +1,365 @@
+{%- comment -%}
+  hankolab: カートページのギフト包装・熨斗（main-cart に置くテーマブロック）
+  - 商品ページで選び忘れた場合に、カートページからギフト包装・熨斗を追加できる（ご注文全体で1つ・数量1）
+  - すでにカートにあれば、内容を表示し「熨斗の内容を変更」（カートの行のボタン）を案内する
+  - カートに印鑑がないときは表示しない
+  追加は assets/hl-gift-wrap.js が /cart/add.js（すでにあれば /cart/change.js）で行う。
+  熨斗の入力欄は商品ページと共通の部品（snippets/hl-gift-fields.liquid）。
+  仕様: docs/plan.md「3. 追加料金」ギフト包装・熨斗
+{%- endcomment -%}
+
+{%- liquid
+  assign gift_product = block.settings.gift_product
+  assign gift_variant = gift_product.selected_or_first_available_variant
+  assign uid = 'hl-gift-' | append: block.id
+  assign omote_options = block.settings.omote_options | newline_to_br | split: '<br />'
+
+  assign has_seal = false
+  assign gift_item = nil
+  for item in cart.items
+    assign item_addon = item.properties['_hl_addon']
+    if item_addon == 'gift' or gift_product != blank and item.product_id == gift_product.id
+      assign gift_item = item
+    elsif item_addon == blank and item.properties['_hl_group'] != blank
+      assign has_seal = true
+    endif
+  endfor
+
+  assign show = false
+  if gift_product != blank and gift_variant != blank and has_seal
+    assign show = true
+  endif
+  if gift_item != nil and has_seal
+    assign show = true
+  endif
+-%}
+
+{%- if show -%}
+  <hl-gift-wrap
+    id="hl-gift-wrap"
+    class="hl-gift-wrap hl-addon spacing-style"
+    style="{% render 'spacing-style', settings: block.settings %}"
+    {% if gift_variant != blank %}data-variant-id="{{ gift_variant.id }}"{% endif %}
+    {% if gift_product != blank %}data-product-id="{{ gift_product.id }}"{% endif %}
+    data-scene-birth="{{ block.settings.scene_birth | escape }}"
+    data-scene-celebration="{{ block.settings.scene_celebration | escape }}"
+    data-scene-wedding="{{ block.settings.scene_wedding | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="hl-gift-wrap__inner">
+      {%- if block.settings.heading != blank -%}
+        <h2 class="hl-gift-wrap__heading">{{ block.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if gift_item != nil -%}
+        {%- comment -%} ===== 追加済み: 内容を表示 ===== {%- endcomment -%}
+        <p class="hl-gift-wrap__status">
+          <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4 9.5l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          ギフト包装はカートに追加済みです
+        </p>
+        <dl class="hl-gift-wrap__summary">
+          <div>
+            <dt>熨斗</dt>
+            <dd>{{ gift_item.properties['熨斗'] | default: 'なし' | escape }}</dd>
+          </div>
+          {%- if gift_item.properties['熨斗'] == 'あり' -%}
+            {%- if gift_item.properties['表書き'] != blank -%}
+              <div>
+                <dt>表書き</dt>
+                <dd>{{ gift_item.properties['表書き'] | escape }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if gift_item.properties['名入れ'] != blank -%}
+              <div>
+                <dt>名入れ</dt>
+                <dd>{{ gift_item.properties['名入れ'] | escape }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if gift_item.properties['のしの掛け方'] != blank -%}
+              <div>
+                <dt>のしの掛け方</dt>
+                <dd>{{ gift_item.properties['のしの掛け方'] | escape }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        </dl>
+        <p class="hl-addon__hint">内容の変更は、カート内の「{{ gift_item.product.title | escape }}」にある「熨斗の内容を変更」から行えます。</p>
+      {%- elsif gift_variant.available -%}
+        {%- comment -%} ===== 未追加: ギフト包装・熨斗を選んで追加 ===== {%- endcomment -%}
+        <form class="hl-gift-wrap__form" data-gift-form>
+          <label class="hl-gift-wrap__option">
+            <input type="checkbox" data-role="gift">
+            <span class="hl-gift-wrap__name">ギフト包装をする</span>
+            <span class="hl-gift-wrap__price">
+              {%- if gift_variant.price == 0 -%}
+                無料
+              {%- else -%}
+                ＋{{ gift_variant.price | money }}<span class="hl-gift-wrap__tax">（税込）</span>
+              {%- endif -%}
+            </span>
+          </label>
+          {%- if block.settings.description != blank -%}
+            <div class="hl-addon__hint hl-gift-wrap__description">{{ block.settings.description }}</div>
+          {%- endif -%}
+
+          <div class="hl-gift-wrap__fields" data-gift-fields hidden>
+            {%- render 'hl-gift-fields', uid: uid, omote_options: omote_options -%}
+            <p class="hl-addon__error" data-submit-error role="alert" hidden></p>
+            <button type="submit" class="hl-gift-wrap__submit" data-submit>ギフト包装をカートに追加</button>
+          </div>
+        </form>
+      {%- else -%}
+        <p class="hl-addon__hint">ギフト包装は現在お受けできません。</p>
+      {%- endif -%}
+    </div>
+  </hl-gift-wrap>
+  <script src="{{ 'hl-gift-wrap.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- elsif request.design_mode and cart.empty? == false -%}
+  <div class="hl-gift-wrap hl-gift-wrap--notice" {{ block.shopify_attributes }}>
+    <p>
+      ギフト包装・熨斗: カートに印鑑がないため表示されません。
+      {%- if gift_product == blank %}ブロック設定で「ギフト包装の商品」を選んでください。{% endif -%}
+    </p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: カートページのギフト包装・熨斗（モバイルファースト: 375px 基準） */
+  .hl-gift-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  .hl-gift-wrap--notice {
+    padding: 12px 16px;
+    border: 1px dashed rgb(var(--color-foreground-rgb) / 0.3);
+    font-size: 13px;
+  }
+
+  .hl-gift-wrap__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--hl-line);
+    border-radius: 8px;
+  }
+
+  .hl-gift-wrap__heading {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .hl-gift-wrap__status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .hl-gift-wrap__status svg {
+    flex-shrink: 0;
+    color: var(--hl-accent);
+  }
+
+  .hl-gift-wrap__summary {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .hl-gift-wrap__summary > div {
+    display: grid;
+    grid-template-columns: 7em minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hl-gift-wrap__summary dt {
+    color: var(--hl-muted);
+  }
+
+  .hl-gift-wrap__summary dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-gift-wrap__form,
+  .hl-gift-wrap__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hl-gift-wrap__fields[hidden] {
+    display: none;
+  }
+
+  .hl-gift-wrap__option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .hl-gift-wrap__option:has(input:checked) {
+    border-color: var(--hl-accent);
+    box-shadow: inset 0 0 0 1px var(--hl-accent);
+  }
+
+  .hl-gift-wrap__option input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--hl-accent);
+  }
+
+  .hl-gift-wrap__price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hl-gift-wrap__tax {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .hl-gift-wrap__description > * {
+    margin: 0;
+  }
+
+  .hl-gift-wrap__submit {
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid var(--hl-accent);
+    border-radius: 6px;
+    background: var(--hl-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hl-gift-wrap__submit:focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-gift-wrap__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-gift-wrap__inner {
+      padding: 20px;
+    }
+
+    .hl-gift-wrap__submit {
+      align-self: flex-start;
+      min-width: 280px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "ギフト包装・熨斗（hankolab）",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "カートに印鑑があるときだけ表示します。ギフト包装はご注文全体で1つです。商品ページの「有料オプション・合計」ブロックと同じ商品を選んでください。"
+    },
+    {
+      "type": "header",
+      "content": "コンテンツ"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "見出し",
+      "default": "ギフト包装・熨斗"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "説明文",
+      "default": "<p>贈り物用に包装し、ご希望により熨斗（のし）をお付けします。</p>"
+    },
+    {
+      "type": "product",
+      "id": "gift_product",
+      "label": "ギフト包装の商品",
+      "info": "価格を 0 円にすると「無料」と表示します"
+    },
+    {
+      "type": "textarea",
+      "id": "omote_options",
+      "label": "表書きの選択肢（1行に1つ）",
+      "info": "「その他（自由入力）」は自動で追加されます",
+      "default": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿"
+    },
+    {
+      "type": "paragraph",
+      "content": "トップの「お祝いから選ぶ」から商品ページに来た場合の表書きの初期値"
+    },
+    {
+      "type": "text",
+      "id": "scene_birth",
+      "label": "出産祝い",
+      "default": "御出産祝"
+    },
+    {
+      "type": "text",
+      "id": "scene_celebration",
+      "label": "卒業・成人・就職祝い",
+      "default": "御祝"
+    },
+    {
+      "type": "text",
+      "id": "scene_wedding",
+      "label": "結婚祝い",
+      "default": "御結婚祝"
+    },
+    {
+      "type": "header",
+      "content": "余白"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "上の余白",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "下の余白",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "ギフト包装・熨斗（hankolab）"
+    }
+  ]
+}
+{% endschema %}
