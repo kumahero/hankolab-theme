@@ -53,8 +53,25 @@
             "border_radius": 0
           },
           "blocks": {}
+        },
+        "hl_gift_wrap": {
+          "type": "hl-gift-wrap",
+          "settings": {
+            "heading": "ギフト包装・熨斗",
+            "description": "<p>贈り物用に包装し、ご希望により熨斗（のし）をお付けします。</p>",
+            "omote_options": "御祝\n御出産祝\n御入学祝\n御卒業祝\n御成人祝\n御就職祝\n御結婚祝\n寿",
+            "scene_birth": "御出産祝",
+            "scene_celebration": "御祝",
+            "scene_wedding": "御結婚祝",
+            "padding-block-start": 24,
+            "padding-block-end": 0
+          },
+          "blocks": {}
         }
       },
+      "block_order": [
+        "hl_gift_wrap"
+      ],
       "settings": {
         "section_width": "page-width",
         "background_color": "{{ settings.color_palette.background }}",
