@@ -13,7 +13,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 |---|---|---|---|
 | トップ「用途から選ぶ」「お祝いから選ぶ」 | ✅ 完了 | `sections/hl-usage-picker.liquid`、`sections/hl-scene-picker.liquid` | [#1](https://github.com/kumahero/hankolab-theme/pull/1) |
 | 印鑑情報入力フォーム（単品・3本セット） | ✅ 完了 | `blocks/hl-engraving-form.liquid`、`assets/hl-engraving-form.js` | [#2](https://github.com/kumahero/hankolab-theme/pull/2) |
-| 3本セットの個別指定・ケース／朱肉／ギフト包装の追加料金と合計のリアルタイム表示 | 🔍 レビュー中 | `blocks/hl-addon-picker.liquid`、`assets/hl-addon-picker.js`、`assets/hl-cart-add.js` | [#5](https://github.com/kumahero/hankolab-theme/pull/5) |
+| 3本セットの個別指定・ケース／朱肉／ギフト包装の追加料金と合計のリアルタイム表示 | ✅ 完了 | `blocks/hl-addon-picker.liquid`、`assets/hl-addon-picker.js`、`assets/hl-cart-add.js` | [#5](https://github.com/kumahero/hankolab-theme/pull/5) |
 | カートでの彫刻内容の修正 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
 | カートでのギフト包装・熨斗の内容変更 | 📝 予定 | `snippets/hl-engraving-edit.liquid` | — |
 | 商品ページの素材比較表 | 📝 予定 | `blocks/hl-material-compare.liquid` | — |
