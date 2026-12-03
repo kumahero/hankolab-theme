@@ -8,7 +8,23 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign product = closest.product
+  comment
+    hankolab: 判定・入力欄・金額に使うのは、ページのメイン商品（印鑑本体）。
+    closest.product は、このブロック自身の商品の設定（朱肉・ギフト包装の商品）を返すため使わない
+    （テーマエディタで朱肉・ギフト包装の商品を設定すると、その商品で印鑑の種類を判定してしまっていた）。
+    商品テンプレート以外に置かれてメイン商品がない場合だけ closest.product を使い、ブロック自身の商品の設定と同じなら使わない。
+  endcomment
+  assign main_product = product
+  if main_product == blank
+    assign main_product = closest.product
+    if main_product != blank and main_product.id == block.settings.inkpad_product.id
+      assign main_product = nil
+    endif
+    if main_product != blank and main_product.id == block.settings.gift_product.id
+      assign main_product = nil
+    endif
+  endif
+  assign product = main_product
 -%}
 {%- capture seal_type -%}{% render 'hl-seal-type', product: product, setting: block.settings.seal_type %}{%- endcapture -%}
 {%- liquid
