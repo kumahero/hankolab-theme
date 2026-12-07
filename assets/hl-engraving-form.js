@@ -5,6 +5,7 @@
  * - 彫り方に応じた彫刻文字の自動入力・文字数チェック、横彫りの可否
  * - 希望運気: 最大3つ／「職人におまかせ」との排他選択
  * - ケース: 印鑑のサイズに合うものだけ表示。選んだ場合は hl-cart-add.js が印鑑とまとめてカートに追加する
+ * - 入力内容の保存・復元: 戻る・再読み込みで消えないよう sessionStorage に保存し、カートに追加できたら消す（決定事項35）
  *
  * 入力チェックはブラウザ標準の制約検証（setCustomValidity）を使う。
  * 入力欄は form 属性で商品フォームに紐づいているため、未入力・不正があると
@@ -51,6 +52,11 @@ class HlEngravingForm extends HTMLElement {
     const { signal } = this.#abortController;
     this.addEventListener('input', this.#onInput, { signal });
     this.addEventListener('change', this.#onChange, { signal });
+    // 上の処理（自動入力・運気の同期など）が終わってから保存するため、後に登録する
+    this.addEventListener('input', this.#saveState, { signal });
+    this.addEventListener('change', this.#saveState, { signal });
+    // カートに追加できたら保存した内容を消す（ケースあり・なしのどちらの追加処理でも同じイベントが届く）
+    document.addEventListener(StandardEvents.cartLinesUpdate, this.#onCartLinesUpdate, { signal });
     // invalid はバブリングしないためキャプチャで拾い、エラー表示に切り替える
     this.addEventListener('invalid', this.#onInvalid, { capture: true, signal });
     // 「カートに追加」が押されたら、ブラウザの入力チェックより先にチェックし直す（追従カートバー・Enter キーでの送信も
@@ -65,9 +71,12 @@ class HlEngravingForm extends HTMLElement {
     const section = this.closest('.shopify-section');
     section?.addEventListener(StandardEvents.productSelect, this.#onProductSelect, { signal });
 
+    // 保存した入力内容を戻してから、表示・チェックの状態を入力内容に合わせる
+    const restored = this.#restoreState();
     for (const stamp of this.#stamps()) initStamp(stamp);
     this.#syncNames();
     this.#updateCaseOptions();
+    if (restored) this.#syncRestoredState();
   }
 
   disconnectedCallback() {
@@ -166,6 +175,125 @@ class HlEngravingForm extends HTMLElement {
     }
     // Horizon の商品フォームが同じ Promise の後で hidden の id を更新するため、次のタスクで読む
     setTimeout(() => this.#updateCaseOptions(), 0);
+  };
+
+  /* ---------------------------------------------------------------- 入力内容の保存・復元（決定事項35） */
+
+  /**
+   * 保存の対象にする入力欄と、そのキー（どの印鑑の・どの項目か）。
+   * ラジオボタンは同じグループで同じキー（選んだ値を保存）、チェックボックスは値ごとのキー（オン・オフを保存）
+   */
+  #stateFields() {
+    /** @type {{ key: string, element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement }[]} */
+    const fields = [];
+    for (const element of this.querySelectorAll('input, textarea, select')) {
+      if (
+        !(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement)
+      ) {
+        continue;
+      }
+      // hidden は入力欄から作り直すので保存しない
+      if (element instanceof HTMLInputElement && element.type === 'hidden') continue;
+      const stamp = this.#stampOf(element)?.dataset.stamp ?? '';
+      const base = [stamp, element.dataset.role ?? '', element.name || element.id].join('|');
+      const isCheckbox = element instanceof HTMLInputElement && element.type === 'checkbox';
+      fields.push({ key: isCheckbox ? `${base}|${element.value}` : base, element });
+    }
+    return fields;
+  }
+
+  #saveState = () => {
+    const storageKey = this.dataset.storageKey;
+    if (!storageKey) return;
+
+    /** @type {Record<string, string | boolean>} */
+    const values = {};
+    for (const { key, element } of this.#stateFields()) {
+      if (element instanceof HTMLInputElement && element.type === 'radio') {
+        if (element.checked) values[key] = element.value;
+      } else if (element instanceof HTMLInputElement && element.type === 'checkbox') {
+        values[key] = element.checked;
+      } else {
+        values[key] = element.value;
+      }
+    }
+    // 彫刻文字を自分で書き換えたか（自動入力に戻さないための印）も残す
+    /** @type {Record<string, string>} */
+    const edited = {};
+    for (const stamp of this.#stamps()) {
+      if (stamp.dataset.edited) edited[stamp.dataset.stamp ?? ''] = stamp.dataset.edited;
+    }
+
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ values, edited }));
+    } catch {
+      // sessionStorage が使えない環境（プライベートブラウズの一部など）では保存しない
+    }
+  };
+
+  /** 保存した入力内容を入力欄に戻す。戻した場合は true */
+  #restoreState() {
+    const storageKey = this.dataset.storageKey;
+    if (!storageKey) return false;
+
+    /** @type {{ values?: Record<string, string | boolean>, edited?: Record<string, string> } | null} */
+    let saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+    } catch {
+      return false;
+    }
+    const values = saved?.values;
+    if (!values || typeof values !== 'object') return false;
+
+    for (const { key, element } of this.#stateFields()) {
+      if (!Object.hasOwn(values, key)) continue;
+      const value = values[key];
+      if (element instanceof HTMLInputElement && element.type === 'radio') {
+        // 選べない選択肢（在庫切れのケースなど）や、もうない選択肢には戻さない（初期の選択のまま）
+        if (element.value === value && !element.disabled) element.checked = true;
+      } else if (element instanceof HTMLInputElement && element.type === 'checkbox') {
+        if (typeof value === 'boolean') element.checked = value;
+      } else if (typeof value === 'string') {
+        element.value = value;
+      }
+    }
+    for (const stamp of this.#stamps()) {
+      const edited = saved?.edited?.[stamp.dataset.stamp ?? ''];
+      if (edited) stamp.dataset.edited = edited;
+    }
+    return true;
+  }
+
+  /** 戻した入力内容に合わせて、購入者の欄・文字数・合計の表示を整える */
+  #syncRestoredState() {
+    const sameAsUser = /** @type {HTMLInputElement | null} */ (this.querySelector('input[data-role="same-as-user"]'));
+    if (sameAsUser) this.#togglePurchaser(!sameAsUser.checked);
+    const message = this.querySelector('textarea[data-role="message"]');
+    if (message instanceof HTMLTextAreaElement) this.#updateMessageCount(message);
+    this.#notifyOptionsChange();
+  }
+
+  /** この商品フォームからのカート追加が成功したら、保存した内容を消す @param {Event} event */
+  #onCartLinesUpdate = (event) => {
+    const cartEvent = /** @type {any} */ (event);
+    if (cartEvent.action !== 'add' || !this.dataset.storageKey || !this.form) return;
+    // Horizon（product-form.js）も hl-cart-add.js も、商品フォームを囲む product-form-component（なければフォーム）から発行する。
+    // 「フォームを含むか」で判定すると、body などから届いた別の追加（おすすめ商品のクイック追加など）でも消えてしまうため、一致で判定する
+    const source = this.form.closest('product-form-component') ?? this.form;
+    if (event.target !== source) return;
+
+    Promise.resolve(cartEvent.promise)
+      .then((/** @type {any} */ result) => {
+        if (result?.detail?.didError) return;
+        try {
+          sessionStorage.removeItem(this.dataset.storageKey ?? '');
+        } catch {
+          // 消せなくても、タブを閉じれば sessionStorage は消える
+        }
+      })
+      // 追加に失敗した場合は残す（入力し直さずに済むように）
+      .catch(() => {});
   };
 
   /**

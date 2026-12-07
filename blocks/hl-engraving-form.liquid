@@ -72,6 +72,11 @@
     class="hl-engrave"
     data-form-id="{{ form_id }}"
     data-seal-type="{{ seal_type }}"
+    {%- comment -%}
+      戻る・再読み込みで入力内容が消えないよう、商品とブロックごとに sessionStorage に保存する（決定事項35）。
+      テーマエディタでは保存・復元しない（設定の確認中に以前の入力が出てこないように）
+    {%- endcomment -%}
+    {% unless request.design_mode %}data-storage-key="hl-engraving-form:v1:{{ product.id }}:{{ block.id }}"{% endunless %}
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.heading != blank -%}
