@@ -1,0 +1,67 @@
+{%- doc -%}
+  hankolab: 追従カートバーの「合計の目安（税込）」（docs/plan.md 決定事項37）
+  - 商品ページの合計欄（blocks/hl-addon-picker.liquid）と同じ金額を出す。金額は assets/hl-addon-picker.js が計算して入れる
+  - 合計が届くまでは隠しておき、届いたら Horizon の単価の表示と入れ替える（合計欄がない商品では単価のまま）
+  - 追従カートバーはバリエーションを変えるたびにサーバーの HTML で置き換わる（assets/sticky-add-to-cart.js の morph）ため、
+    表示場所はバーの HTML に置き、置き換えの後に JS が最後の合計を入れ直す
+  sections/product-information.liquid（Horizon 標準）の価格欄から呼ぶ。
+
+  @param {string} section_id - 商品情報セクションの ID（合計欄と同じ商品フォームを見分けるのに使う）
+
+  @example
+  {% render 'hl-sticky-total', section_id: section.id %}
+{%- enddoc -%}
+
+<hl-sticky-total
+  class="hl-sticky-total"
+  data-form-id="BuyButtons-ProductForm-{{ section_id }}"
+  hidden
+>
+  <span class="hl-sticky-total__label">合計の目安<span class="hl-sticky-total__tax">（税込）</span></span>
+  <span class="hl-sticky-total__amount" data-sticky-total></span>
+</hl-sticky-total>
+
+{% stylesheet %}
+  /* hankolab: 追従カートバーの合計（モバイルファースト: 375px 基準） */
+  .hl-sticky-total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .hl-sticky-total[hidden] {
+    display: none;
+  }
+
+  .hl-sticky-total__label {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+  }
+
+  .hl-sticky-total__tax {
+    font-size: 10px;
+  }
+
+  .hl-sticky-total__amount {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* 合計を出している間は、Horizon の単価の表示を隠す（同じ価格欄の中の、合計以外の要素） */
+  .sticky-add-to-cart__price:has(> .hl-sticky-total:not([hidden])) > :not(.hl-sticky-total) {
+    display: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-sticky-total__label {
+      font-size: 12px;
+    }
+
+    .hl-sticky-total__amount {
+      font-size: 16px;
+    }
+  }
+{% endstylesheet %}
