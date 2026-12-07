@@ -15,6 +15,8 @@ import { registerCartProvider } from './hl-cart-add.js';
 import {
   KANA_PATTERN,
   NAME_PATTERN,
+  hasVariationSelector,
+  VARIATION_SELECTOR_MESSAGE,
   removeSpaces,
   toHiragana,
   charLength,
@@ -51,6 +53,9 @@ class HlEngravingForm extends HTMLElement {
     this.addEventListener('change', this.#onChange, { signal });
     // invalid はバブリングしないためキャプチャで拾い、エラー表示に切り替える
     this.addEventListener('invalid', this.#onInvalid, { capture: true, signal });
+    // 「カートに追加」が押されたら、ブラウザの入力チェックより先にチェックし直す（追従カートバー・Enter キーでの送信も
+    // 内部ではボタンのクリックになる）。フォームの外のボタンもあるため document でキャプチャする
+    document.addEventListener('click', this.#onSubmitClick, { capture: true, signal });
     this.#unregister = registerCartProvider(this.dataset.formId ?? '', {
       prepare: this.#prepare,
       getExtraItems: this.#getExtraItems,
@@ -163,6 +168,32 @@ class HlEngravingForm extends HTMLElement {
     setTimeout(() => this.#updateCaseOptions(), 0);
   };
 
+  /**
+   * この商品フォームの送信ボタンが押されたら、入力内容をチェックし直す。
+   * チェックは入力イベント（input・change）のたびに行っているが、イベントなしで値が変わると
+   * （再読み込み・戻るでブラウザが入力内容を戻した場合など）古いチェック結果のまま送信できてしまうため。
+   * クリックの既定の動作（ブラウザの入力チェック→送信）より前に、キャプチャで実行する
+   * @param {MouseEvent} event
+   */
+  #onSubmitClick = (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const button = target?.closest('button, input');
+    if (!(button instanceof HTMLButtonElement || button instanceof HTMLInputElement)) return;
+    if (button.type !== 'submit' || !this.form || button.form !== this.form) return;
+    this.#revalidate();
+  };
+
+  /** 彫刻文字（1本ずつ）と氏名・ふりがなを、今の値でチェックし直す */
+  #revalidate() {
+    for (const stamp of this.#stamps()) {
+      syncFortunes(stamp);
+      validateEngraving(stamp);
+    }
+    for (const input of this.querySelectorAll('input[data-role="name"]')) {
+      if (input instanceof HTMLInputElement) this.#validateName(input);
+    }
+  }
+
   /* ---------------------------------------------------------------- カート追加（hl-cart-add.js の provider） */
 
   /** 送信直前に hidden 入力を最新にし、このカート追加用のグループ ID を入れる @param {import('./hl-cart-add.js').CartContext} ctx */
@@ -219,6 +250,8 @@ class HlEngravingForm extends HTMLElement {
       message = isKana ? 'ふりがなを入力してください。' : 'お名前を入力してください。';
     } else if (isKana && !KANA_PATTERN.test(toHiragana(value))) {
       message = 'ひらがなで入力してください。';
+    } else if (!isKana && hasVariationSelector(value)) {
+      message = VARIATION_SELECTOR_MESSAGE;
     } else if (!isKana && !NAME_PATTERN.test(value)) {
       message = '記号・数字・絵文字は使えません。';
     }
