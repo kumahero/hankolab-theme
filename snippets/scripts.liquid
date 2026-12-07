@@ -35,7 +35,10 @@
       "@theme/sticky-add-to-cart": "{{ 'sticky-add-to-cart.js' | asset_url }}",
       "@theme/fly-to-cart": "{{ 'fly-to-cart.js' | asset_url }}",
       "@theme/scroll-container": "{{ 'scroll-container.js' | asset_url }}",
-      "@theme/theme-drawer": "{{ 'theme-drawer.js' | asset_url }}"
+      "@theme/theme-drawer": "{{ 'theme-drawer.js' | asset_url }}",
+      {%- comment -%} hankolab: 共通モジュールも版の目印（?v=）付きの URL で読み込む（相対パスだと ?v= が付かず、古いキャッシュが残るため。docs/plan.md 決定事項38） {%- endcomment %}
+      "@theme/hl-engraving": "{{ 'hl-engraving.js' | asset_url }}",
+      "@theme/hl-cart-add": "{{ 'hl-cart-add.js' | asset_url }}"
     }
   }
 </script>
