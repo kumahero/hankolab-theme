@@ -68,6 +68,7 @@
                 value="{{ variant.id }}"
                 data-role="inkpad"
                 data-price="{{ variant.price }}"
+                data-compare-price="{{ variant.compare_at_price | default: 0 }}"
                 {% unless variant.available %}disabled{% endunless %}
               >
               <span class="hl-addon__name">
@@ -78,7 +79,9 @@
                 {%- endif -%}
                 {%- unless variant.available %}（在庫切れ）{% endunless -%}
               </span>
-              <span class="hl-addon__price">＋{{ variant.price | money }}</span>
+              <span class="hl-addon__price">
+                {%- render 'hl-sale-price', price: variant.price, compare_at_price: variant.compare_at_price, prefix: '＋' -%}
+              </span>
             </label>
           {%- endfor -%}
         </div>
@@ -97,11 +100,12 @@
             value="{{ gift_variant.id }}"
             data-role="gift"
             data-price="{{ gift_variant.price }}"
+            data-compare-price="{{ gift_variant.compare_at_price | default: 0 }}"
             {% unless gift_variant.available %}disabled{% endunless %}
           >
           <span class="hl-addon__name">ギフト包装をする</span>
           <span class="hl-addon__price">
-            {%- if gift_variant.price == 0 -%}無料{%- else -%}＋{{ gift_variant.price | money }}{%- endif -%}
+            {%- if gift_variant.price == 0 -%}無料{%- else -%}{%- render 'hl-sale-price', price: gift_variant.price, compare_at_price: gift_variant.compare_at_price, prefix: '＋' -%}{%- endif -%}
           </span>
         </label>
         <p class="hl-addon__hint" data-gift-in-cart hidden>ギフト包装はカートに追加済みです（ご注文全体で1つ）。</p>
@@ -118,7 +122,9 @@
       <dl class="hl-addon__rows">
         <div class="hl-addon__row" data-row="base">
           <dt>商品代<span data-quantity-label></span></dt>
-          <dd data-amount="base">{{ current_variant.price | money }}</dd>
+          <dd data-amount="base">
+            {%- render 'hl-sale-price', price: current_variant.price, compare_at_price: current_variant.compare_at_price -%}
+          </dd>
         </div>
         <div class="hl-addon__row" data-row="case" hidden>
           <dt>ケース</dt>
@@ -137,6 +143,19 @@
           <dd data-amount="total" aria-live="polite">{{ current_variant.price | money }}</dd>
         </div>
       </dl>
+      {%- liquid
+        comment
+          セール中の印鑑・オプションがあれば、セール価格で計算していることと、通常価格との差額を出す（決定事項33）。
+          初期表示は印鑑本体の分だけ。選択・数量・バリエーションの変更後は assets/hl-addon-picker.js が計算し直す
+        endcomment
+        assign sale_saving = 0
+        if current_variant.compare_at_price > current_variant.price
+          assign sale_saving = current_variant.compare_at_price | minus: current_variant.price
+        endif
+      -%}
+      <p class="hl-addon__sale-note" data-sale-note {% if sale_saving == 0 %}hidden{% endif %}>
+        セール価格で計算しています（通常価格より<span data-sale-saving>{{ sale_saving | money }}</span>お得）
+      </p>
       <p class="hl-addon__hint">送料と割引は、購入手続きの画面で計算されます。</p>
     </div>
 
@@ -146,6 +165,14 @@
       {
         {%- for variant in product.variants -%}
           "{{ variant.id }}": {{ variant.price }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      }
+    </script>
+    {%- comment -%} バリエーションごとの通常価格（セールでなければ 0）。商品代の取り消し線と差額に使う {%- endcomment -%}
+    <script type="application/json" data-variant-compare-prices>
+      {
+        {%- for variant in product.variants -%}
+          "{{ variant.id }}": {{ variant.compare_at_price | default: 0 }}{% unless forloop.last %},{% endunless %}
         {%- endfor -%}
       }
     </script>
@@ -257,6 +284,18 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .hl-addon__sale-note {
+    margin: 0;
+    color: #b7282e;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .hl-addon__sale-note[hidden] {
+    display: none;
   }
 
   .hl-addon__hint {
