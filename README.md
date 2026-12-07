@@ -19,6 +19,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | カートで印鑑を削除・数量変更したときのケースの連動 | ✅ 完了 | `assets/hl-case-sync.js`、`snippets/hl-cart-scripts.liquid` | [#9](https://github.com/kumahero/hankolab-theme/pull/9)、[#10](https://github.com/kumahero/hankolab-theme/pull/10) |
 | 商品ページの素材比較表 | ✅ 完了 | `blocks/hl-material-compare.liquid`、`blocks/_hl-material-compare-item.liquid`、`assets/hl-material-compare.js` | — |
 | カートにケース・朱肉だけがあるときの案内 | ✅ 完了 | `snippets/hl-addon-only-notice.liquid` | — |
+| セール中の価格の表示（合計欄・オプション・素材比較表・トップ） | ✅ 完了 | `snippets/hl-sale-price.liquid`、`assets/hl-addon-picker.js` | — |
 
 ### 実装の見どころ
 
