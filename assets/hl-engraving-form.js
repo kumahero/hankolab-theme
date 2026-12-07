@@ -314,7 +314,7 @@ class HlEngravingForm extends HTMLElement {
     this.#notifyOptionsChange();
   }
 
-  /** @returns {{ variantId: string, label: string, size: string, name: string, price: number }[]} */
+  /** @returns {{ variantId: string, label: string, size: string, name: string, price: number, comparePrice: number }[]} */
   #selectedCases() {
     return this.#stamps()
       .map((stamp) => {
@@ -325,6 +325,8 @@ class HlEngravingForm extends HTMLElement {
           size: stamp.dataset.size ?? '',
           name: radio?.dataset.name ?? '',
           price: Number(radio?.dataset.price) || 0,
+          // セールでなければ 0（合計欄の「通常価格より〇〇円お得」に使う）
+          comparePrice: Number(radio?.dataset.comparePrice) || 0,
         };
       })
       .filter((item) => item.variantId !== '');
