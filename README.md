@@ -21,6 +21,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | カートにケース・朱肉だけがあるときの案内 | ✅ 完了 | `snippets/hl-addon-only-notice.liquid` | — |
 | セール中の価格の表示（合計欄・オプション・素材比較表・トップ） | ✅ 完了 | `snippets/hl-sale-price.liquid`、`assets/hl-addon-picker.js` | — |
 | 商品ページの合計を「目安」と明記（割引コード・送料を含まない） | ✅ 完了 | `blocks/hl-addon-picker.liquid` | — |
+| 追従カートバーに合計の目安（税込）を表示 | ✅ 完了 | `snippets/hl-sticky-total.liquid`、`assets/hl-addon-picker.js` | — |
 | 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | — |
 
 ### 実装の見どころ
