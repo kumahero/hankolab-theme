@@ -20,6 +20,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 商品ページの素材比較表 | ✅ 完了 | `blocks/hl-material-compare.liquid`、`blocks/_hl-material-compare-item.liquid`、`assets/hl-material-compare.js` | — |
 | カートにケース・朱肉だけがあるときの案内 | ✅ 完了 | `snippets/hl-addon-only-notice.liquid` | — |
 | セール中の価格の表示（合計欄・オプション・素材比較表・トップ） | ✅ 完了 | `snippets/hl-sale-price.liquid`、`assets/hl-addon-picker.js` | — |
+| 商品ページの合計を「目安」と明記（割引コード・送料を含まない） | ✅ 完了 | `blocks/hl-addon-picker.liquid` | — |
 
 ### 実装の見どころ
 
