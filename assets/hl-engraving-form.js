@@ -15,6 +15,8 @@ import { registerCartProvider } from './hl-cart-add.js';
 import {
   KANA_PATTERN,
   NAME_PATTERN,
+  hasVariationSelector,
+  VARIATION_SELECTOR_MESSAGE,
   removeSpaces,
   toHiragana,
   charLength,
@@ -219,6 +221,8 @@ class HlEngravingForm extends HTMLElement {
       message = isKana ? 'ふりがなを入力してください。' : 'お名前を入力してください。';
     } else if (isKana && !KANA_PATTERN.test(toHiragana(value))) {
       message = 'ひらがなで入力してください。';
+    } else if (!isKana && hasVariationSelector(value)) {
+      message = VARIATION_SELECTOR_MESSAGE;
     } else if (!isKana && !NAME_PATTERN.test(value)) {
       message = '記号・数字・絵文字は使えません。';
     }
