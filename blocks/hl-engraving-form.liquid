@@ -242,6 +242,7 @@
                     value="{{ variant.id }}"
                     data-role="case"
                     data-price="{{ variant.price }}"
+                    data-compare-price="{{ variant.compare_at_price | default: 0 }}"
                     data-name="{{ case_name | escape }}"
                     {% unless variant.available %}disabled{% endunless %}
                   >
@@ -249,7 +250,9 @@
                     {{- case_name | escape -}}
                     {%- unless variant.available %}（在庫切れ）{% endunless -%}
                   </span>
-                  <span class="hl-engrave__case-price">＋{{ variant.price | money }}</span>
+                  <span class="hl-engrave__case-price">
+                    {%- render 'hl-sale-price', price: variant.price, compare_at_price: variant.compare_at_price, prefix: '＋' -%}
+                  </span>
                 </label>
               {%- endfor -%}
             </div>

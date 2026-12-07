@@ -1,0 +1,67 @@
+{%- doc -%}
+  hankolab: セール中の価格の表示（docs/plan.md 決定事項33）
+  - 価格: セール中（compare_at_price が price より高い）なら「通常価格（取り消し線）＋セール価格」、そうでなければ価格だけを出す。
+    読み上げ用に「通常価格」「セール価格」を補う（Horizon 標準の snippets/price.liquid と同じ考え方）。
+  - 印: badge に true を渡すと、on_sale が true のときだけ「セール中」の印を出す（「〇〇円〜」のように幅のある価格の横に付ける）。
+  金額は money フィルターで出す。JS で描き直す場合（assets/hl-addon-picker.js）も同じクラス名を使う。
+
+  @param {number} [price] - 価格（最小通貨単位）
+  @param {number} [compare_at_price] - 通常価格（最小通貨単位）。空または price 以下ならセールではない
+  @param {string} [prefix] - 金額の前に付ける文字（例: '＋'）
+  @param {boolean} [badge] - true なら「セール中」の印だけを出す
+  @param {boolean} [on_sale] - badge のとき、印を出すかどうか
+
+  @example
+  {% render 'hl-sale-price', price: variant.price, compare_at_price: variant.compare_at_price, prefix: '＋' %}
+  {% render 'hl-sale-price', badge: true, on_sale: on_sale %}
+{%- enddoc -%}
+
+{%- if badge -%}
+  {%- if on_sale -%}<span class="hl-sale-badge">セール中</span>{%- endif -%}
+{%- elsif compare_at_price > price -%}
+  <span class="hl-sale">
+    <span class="visually-hidden">通常価格</span>
+    <s class="hl-sale__regular">{{ prefix }}{{ compare_at_price | money }}</s>
+    <span class="visually-hidden">セール価格</span>
+    <span class="hl-sale__price">{{ prefix }}{{ price | money }}</span>
+  </span>
+{%- else -%}
+  {{ prefix }}{{ price | money }}
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: セール中の価格（モバイルファースト: 375px 基準） */
+  .hl-sale {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 6px;
+  }
+
+  .hl-sale__regular {
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+    font-size: 0.85em;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .hl-sale__price {
+    color: #b7282e;
+    white-space: nowrap;
+  }
+
+  .hl-sale-badge {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #b7282e;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+  }
+{% endstylesheet %}

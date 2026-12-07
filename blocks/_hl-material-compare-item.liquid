@@ -42,6 +42,7 @@
   assign selected = false
   assign min_price = -1
   assign max_price = -1
+  assign on_sale = false
   assign variant_ids = ''
   assign current_variant = main_product.selected_or_first_available_variant
 
@@ -66,6 +67,9 @@
         endif
         if variant.price > max_price
           assign max_price = variant.price
+        endif
+        if variant.compare_at_price > variant.price
+          assign on_sale = true
         endif
         if variant.id == current_variant.id
           assign selected = true
@@ -135,6 +139,8 @@
             <dd class="hl-mc__price">
               {%- if min_price >= 0 -%}
                 {{ min_price | money }}{% if max_price > min_price %}〜{% endif %}<span class="hl-mc__tax">（税込）</span>
+                {%- comment -%} この素材のバリエーションに1つでもセール中があれば印を付ける（決定事項33） {%- endcomment -%}
+                {%- render 'hl-sale-price', badge: true, on_sale: on_sale -%}
               {%- else -%}
                 <span class="hl-mc__empty">取り扱いなし</span>
               {%- endif -%}

@@ -13,12 +13,45 @@ import { formatMoney } from '@theme/money-formatting';
 import { registerCartProvider, readQuantity } from './hl-cart-add.js';
 import { syncNoshiFields, handleNoshiEvent, readNoshiProperties, applyScene } from './hl-engraving.js';
 
+/**
+ * セールでの値引き額（通常価格 − 価格。セールでなければ 0）
+ * @param {{ price: number, comparePrice?: number } | null} item
+ */
+const savingOf = (item) => (item && (item.comparePrice ?? 0) > item.price ? (item.comparePrice ?? 0) - item.price : 0);
+
+/**
+ * 「通常価格（取り消し線）＋セール価格」の表示。snippets/hl-sale-price.liquid と同じ組み立て・クラス名
+ * @param {string} regularText 通常価格（書式済み）
+ * @param {string} saleText セール価格（書式済み）
+ */
+function salePrice(regularText, saleText) {
+  const wrapper = document.createElement('span');
+  wrapper.className = 'hl-sale';
+  const hidden = (/** @type {string} */ text) => {
+    const span = document.createElement('span');
+    span.className = 'visually-hidden';
+    span.textContent = text;
+    return span;
+  };
+  const regular = document.createElement('s');
+  regular.className = 'hl-sale__regular';
+  regular.textContent = regularText;
+  const sale = document.createElement('span');
+  sale.className = 'hl-sale__price';
+  sale.textContent = saleText;
+  wrapper.append(hidden('通常価格'), regular, hidden('セール価格'), sale);
+  return wrapper;
+}
+
 class HlAddonPicker extends HTMLElement {
   /** @type {HTMLFormElement | null} */
   form = null;
 
   /** @type {Record<string, number>} */
   variantPrices = {};
+
+  /** バリエーションごとの通常価格（セールでなければ 0） @type {Record<string, number>} */
+  variantComparePrices = {};
 
   inkpadInCart = false;
   giftInCart = false;
@@ -32,6 +65,7 @@ class HlAddonPicker extends HTMLElement {
     const formId = this.dataset.formId ?? '';
     this.form = /** @type {HTMLFormElement | null} */ (document.getElementById(formId));
     this.variantPrices = this.#readJson('script[data-variant-prices]');
+    this.variantComparePrices = this.#readJson('script[data-variant-compare-prices]');
 
     const { signal } = this.#abortController;
     this.addEventListener('change', this.#onChange, { signal });
@@ -198,7 +232,9 @@ class HlAddonPicker extends HTMLElement {
       document.querySelector(`hl-engraving-form[data-form-id="${this.dataset.formId}"]`)
     );
     const caseUnit = typeof engraving?.getCaseUnitTotal === 'function' ? engraving.getCaseUnitTotal() : 0;
-    const caseCount = typeof engraving?.getSelectedCases === 'function' ? engraving.getSelectedCases().length : 0;
+    /** @type {{ price: number, comparePrice?: number }[]} */
+    const cases = typeof engraving?.getSelectedCases === 'function' ? engraving.getSelectedCases() : [];
+    const caseCount = cases.length;
 
     const inkpad = this.#selectedInkpad();
     const gift = this.#selectedGift();
@@ -209,14 +245,28 @@ class HlAddonPicker extends HTMLElement {
     const giftTotal = gift ? gift.price : 0;
     const total = base + caseTotal + inkpadTotal + giftTotal;
 
+    // セール中なら、商品代に通常価格（取り消し線）を添え、通常価格との差額を出す（決定事項33）
+    const unitCompare = this.variantComparePrices[variantId] ?? 0;
+    const unitRegular = unitCompare > unitPrice ? unitCompare : 0;
+    const saving =
+      (unitRegular ? (unitRegular - unitPrice) * quantity : 0) +
+      cases.reduce((sum, item) => sum + savingOf(item), 0) * quantity +
+      savingOf(inkpad) +
+      savingOf(gift);
+
     const quantityLabel = this.querySelector('[data-quantity-label]');
     if (quantityLabel) quantityLabel.textContent = quantity > 1 ? `（${this.#money(unitPrice)} × ${quantity}）` : '';
 
-    this.#setAmount('base', base, true);
+    this.#setAmount('base', base, true, undefined, unitRegular * quantity);
     this.#setAmount('case', caseTotal, caseCount > 0, quantity > 1 ? `${caseCount}点 × ${quantity}` : `${caseCount}点`);
     this.#setAmount('inkpad', inkpadTotal, Boolean(inkpad));
     this.#setAmount('gift', giftTotal, Boolean(gift));
     this.#setAmount('total', total, true);
+
+    const saleNote = this.querySelector('[data-sale-note]');
+    if (saleNote instanceof HTMLElement) saleNote.hidden = saving <= 0;
+    const savingCell = this.querySelector('[data-sale-saving]');
+    if (savingCell) savingCell.textContent = this.#money(saving);
   }
 
   /**
@@ -224,14 +274,20 @@ class HlAddonPicker extends HTMLElement {
    * @param {number} amount
    * @param {boolean} visible
    * @param {string} [note]
+   * @param {number} [regular] セール中の通常価格（取り消し線で添える。セールでなければ 0 または省略）
    */
-  #setAmount(key, amount, visible, note) {
+  #setAmount(key, amount, visible, note, regular = 0) {
     const row = this.querySelector(`[data-row="${key}"]`);
     if (row instanceof HTMLElement) row.hidden = !visible;
     const cell = this.querySelector(`[data-amount="${key}"]`);
     if (!cell) return;
     const text = key === 'gift' && amount === 0 ? '無料' : this.#money(amount);
-    cell.textContent = note ? `${text}（${note}）` : text;
+    const label = note ? `${text}（${note}）` : text;
+    if (regular > amount) {
+      cell.replaceChildren(salePrice(this.#money(regular), label));
+    } else {
+      cell.textContent = label;
+    }
   }
 
   /** @param {number} amount */
@@ -266,20 +322,24 @@ class HlAddonPicker extends HTMLElement {
 
   /* ---------------------------------------------------------------- 共通 */
 
-  /** @returns {{ id: number, price: number } | null} */
+  /** @returns {{ id: number, price: number, comparePrice: number } | null} */
   #selectedInkpad() {
     if (this.inkpadInCart) return null;
     const radio = /** @type {HTMLInputElement | null} */ (this.querySelector('input[data-role="inkpad"]:checked'));
     if (!radio || radio.value === '') return null;
-    return { id: Number(radio.value), price: Number(radio.dataset.price) || 0 };
+    return {
+      id: Number(radio.value),
+      price: Number(radio.dataset.price) || 0,
+      comparePrice: Number(radio.dataset.comparePrice) || 0,
+    };
   }
 
-  /** @returns {{ id: number, price: number } | null} */
+  /** @returns {{ id: number, price: number, comparePrice: number } | null} */
   #selectedGift() {
     if (this.giftInCart) return null;
     const box = this.#giftBox();
     if (!box?.checked) return null;
-    return { id: Number(box.value), price: Number(box.dataset.price) || 0 };
+    return { id: Number(box.value), price: Number(box.dataset.price) || 0, comparePrice: Number(box.dataset.comparePrice) || 0 };
   }
 
   #giftBox() {
