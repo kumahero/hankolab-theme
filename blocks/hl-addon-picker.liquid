@@ -139,13 +139,15 @@
           <dd data-amount="gift"></dd>
         </div>
         <div class="hl-addon__row hl-addon__row--total">
-          <dt>合計<span class="hl-addon__tax">（税込）</span></dt>
+          {%- comment -%} 割引コード・送料は購入手続きの画面でしか反映されないため「目安」と明記する（決定事項34） {%- endcomment -%}
+          <dt>合計の目安<span class="hl-addon__tax">（税込）</span></dt>
           <dd data-amount="total" aria-live="polite">{{ current_variant.price | money }}</dd>
         </div>
       </dl>
       {%- liquid
         comment
-          セール中の印鑑・オプションがあれば、セール価格で計算していることと、通常価格との差額を出す（決定事項33）。
+          セール中の印鑑・オプションがあれば、セール価格が合計に反映済みであることと、通常価格との差額を出す（決定事項33）。
+          割引コード（合計に含まない）と区別できるよう、すぐ下の注記と並べる（決定事項34）。
           初期表示は印鑑本体の分だけ。選択・数量・バリエーションの変更後は assets/hl-addon-picker.js が計算し直す
         endcomment
         assign sale_saving = 0
@@ -154,9 +156,9 @@
         endif
       -%}
       <p class="hl-addon__sale-note" data-sale-note {% if sale_saving == 0 %}hidden{% endif %}>
-        セール価格で計算しています（通常価格より<span data-sale-saving>{{ sale_saving | money }}</span>お得）
+        セール価格は合計に反映済みです（通常価格より<span data-sale-saving>{{ sale_saving | money }}</span>お得）
       </p>
-      <p class="hl-addon__hint">送料と割引は、購入手続きの画面で計算されます。</p>
+      <p class="hl-addon__hint">割引コードと送料は含まれていません。購入手続きの画面で計算されます。</p>
     </div>
 
     <p class="hl-addon__error hl-addon__submit-error" data-submit-error role="alert" hidden></p>
