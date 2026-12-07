@@ -10,8 +10,8 @@
 import { StandardEvents } from '@shopify/events';
 import { ThemeEvents } from '@theme/events';
 import { formatMoney } from '@theme/money-formatting';
-import { registerCartProvider, readQuantity } from './hl-cart-add.js';
-import { syncNoshiFields, handleNoshiEvent, readNoshiProperties, applyScene } from './hl-engraving.js';
+import { registerCartProvider, readQuantity } from '@theme/hl-cart-add';
+import { syncNoshiFields, handleNoshiEvent, readNoshiProperties, applyScene } from '@theme/hl-engraving';
 
 /**
  * セールでの値引き額（通常価格 − 価格。セールでなければ 0）

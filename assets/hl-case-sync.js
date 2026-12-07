@@ -21,7 +21,7 @@
  *   snippets/hl-cart-scripts.liquid から全ページで読み込む。
  */
 import { CartLinesUpdateEvent, CartErrorEvent, StandardEvents } from '@shopify/events';
-import { cartSectionIds, announce, fetchJson } from './hl-engraving.js';
+import { cartSectionIds, announce, fetchJson } from '@theme/hl-engraving';
 
 const CASE_SYNC_SOURCE = 'hl-case-sync';
 

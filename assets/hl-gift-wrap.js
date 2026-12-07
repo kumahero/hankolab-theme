@@ -16,7 +16,7 @@ import {
   markTouched,
   cartSectionIds,
   NOSHI_KEYS,
-} from './hl-engraving.js';
+} from '@theme/hl-engraving';
 
 /** 熨斗の項目を消した properties（「なし」にしたときに表書きなどが残らないように） @param {Record<string, string>} properties */
 const withoutNoshi = (properties) =>
