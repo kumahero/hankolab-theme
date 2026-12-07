@@ -35,9 +35,17 @@ export const toHiragana = (value) => value.replace(/[ァ-ヶ]/g, (ch) => String.
 /** 文字数（サロゲートペアも1文字として数える） @param {string} value */
 export const charLength = (value) => Array.from(value).length;
 
-/** "15mm" / "13.5 mm" などからサイズの数値を取り出す @param {string | undefined | null} value */
+/**
+ * "15mm" / "13.5 mm" / "１５ｍｍ" などからサイズの数値を取り出す。
+ * テーマエディタ・商品のオプションに全角の数字・小数点で入力されても同じサイズとして扱うため、先に半角にそろえる
+ * （そろえないと数値が読めず、ケースの絞り込みでサイズ不明＝すべて表示になってしまう）
+ * @param {string | undefined | null} value
+ */
 export const parseSize = (value) => {
-  const size = parseFloat(String(value ?? '').replace(/[^\d.]/g, ''));
+  const halfWidth = String(value ?? '').replace(/[０-９．]/g, (char) =>
+    String.fromCharCode(char.charCodeAt(0) - 0xfee0)
+  );
+  const size = parseFloat(halfWidth.replace(/[^\d.]/g, ''));
   return Number.isFinite(size) ? size : null;
 };
 
