@@ -11,6 +11,9 @@
  *   セットの構成ケース数との比率（1セットにつき3つ）も保たれる。
  * - 合わせるのは印鑑の数量が実際に変わったときだけ。彫刻内容の修正（数量はそのまま）では、
  *   お客様がケースだけ減らした・消した状態をそのまま残す。
+ * - 印鑑を減らした・消した結果、カートに印鑑が1本もなくなったら、印鑑の付属品として追加した
+ *   朱肉・ギフト包装の行（_hl_addon: 'inkpad' / 'gift'）も同じ /cart/update.js で削除する（docs/plan.md 決定事項31）。
+ *   朱肉の商品ページから単独で追加した行は _hl_addon を持たないので消さない（朱肉だけの購入はできる）。
  * - ケースの行だけを変えた場合は印鑑の行ではないので何もしない（ケースだけを削除・数量変更できる）。
  *   このファイルが発行したイベントにも反応しないので、連動が連鎖（無限ループ）することはない。
  * - カートドロワーの HTML は Ajax で描き直されると中の <script> が実行されない（Horizon の morph.js）。
@@ -21,6 +24,15 @@ import { CartLinesUpdateEvent, CartErrorEvent, StandardEvents } from '@shopify/e
 import { cartSectionIds, announce, fetchJson } from './hl-engraving.js';
 
 const CASE_SYNC_SOURCE = 'hl-case-sync';
+
+/** 印鑑がなくなったら一緒に削除する付属品（_hl_addon の値 → 案内での呼び名） */
+const ACCESSORY_ADDONS = new Map([
+  ['inkpad', '朱肉'],
+  ['gift', 'ギフト包装'],
+]);
+
+/** 印鑑の行か（_hl_group を持ち、_hl_addon を持たない） @param {any} item */
+const isSealLine = (item) => Boolean(item?.properties?._hl_group) && !item.properties._hl_addon;
 
 /**
  * 最後に分かっているカートの印鑑の行（_hl_group を持ち、_hl_addon を持たない行だけ）
@@ -122,20 +134,36 @@ async function syncCases(groups) {
 
   /** @type {Record<string, number>} */
   const updates = {};
-  let removed = false;
+  let casesRemoved = false;
+  let sealDecreased = false;
   for (const [group, quantityBefore] of groups) {
     const sealQuantity = items
-      .filter((item) => item.properties?._hl_group === group && !item.properties?._hl_addon)
+      .filter((item) => item.properties?._hl_group === group && isSealLine(item))
       .reduce((sum, item) => sum + item.quantity, 0);
     // 印鑑の数量が変わっていなければ（彫刻内容の修正など）、ケースはお客様の選んだ数量のまま
     if (quantityBefore !== null && sealQuantity === quantityBefore) continue;
+    // 変更前の数量が分からない場合も、印鑑がなくなったかどうかは下で今のカートから判断する
+    if (quantityBefore === null || sealQuantity < quantityBefore) sealDecreased = true;
     for (const item of items) {
       if (item.properties?._hl_group !== group || item.properties?._hl_addon !== 'case') continue;
       if (item.quantity === sealQuantity) continue;
       updates[item.key] = sealQuantity;
-      if (sealQuantity === 0) removed = true;
+      if (sealQuantity === 0) casesRemoved = true;
     }
   }
+
+  // 印鑑を減らした結果、カートに印鑑が1本もなくなったら、付属品として追加した朱肉・ギフト包装の行も消す
+  /** @type {Set<string>} 削除した付属品の呼び名 */
+  const removedAccessories = new Set();
+  if (sealDecreased && !items.some(isSealLine)) {
+    for (const item of items) {
+      const name = ACCESSORY_ADDONS.get(item.properties?._hl_addon);
+      if (!name || item.quantity === 0) continue;
+      updates[item.key] = 0;
+      removedAccessories.add(name);
+    }
+  }
+  const removed = casesRemoved || removedAccessories.size > 0;
   const keys = Object.keys(updates);
   if (keys.length === 0) return;
 
@@ -147,7 +175,11 @@ async function syncCases(groups) {
 
   if (!ok || result.status || result.errors) {
     console.error('[hl-case-sync]', result);
-    announce('印鑑ケースの数量を合わせられませんでした。ケースの数量をご確認ください。');
+    announce(
+      removedAccessories.size > 0
+        ? '印鑑ケース・朱肉・ギフト包装の行を更新できませんでした。カートの内容をご確認ください。'
+        : '印鑑ケースの数量を合わせられませんでした。ケースの数量をご確認ください。'
+    );
     document.dispatchEvent(new CartErrorEvent({ error: String(result.message || 'Case sync failed'), code: 'INVALID' }));
     return;
   }
@@ -175,7 +207,20 @@ async function syncCases(groups) {
     },
   });
 
-  announce(removed ? '印鑑と一緒に、印鑑ケースもカートから削除しました。' : '印鑑ケースの数量を、印鑑の数量に合わせました。');
+  announce(syncMessage(casesRemoved, removedAccessories, removed));
+}
+
+/**
+ * 連動の結果を読み上げる文言
+ * @param {boolean} casesRemoved ケースを削除したか
+ * @param {Set<string>} removedAccessories 削除した付属品の呼び名
+ * @param {boolean} removed 何かを削除したか（false ならケースの数量を合わせただけ）
+ */
+function syncMessage(casesRemoved, removedAccessories, removed) {
+  if (!removed) return '印鑑ケースの数量を、印鑑の数量に合わせました。';
+  const names = [...(casesRemoved ? ['印鑑ケース'] : []), ...removedAccessories].join('・');
+  if (removedAccessories.size === 0) return `印鑑と一緒に、${names}もカートから削除しました。`;
+  return `カートに印鑑がなくなったため、一緒に追加した${names}も削除しました。`;
 }
 
 // カートページ・ドロワーどちらの変更も、ここ1か所で受け取る。
