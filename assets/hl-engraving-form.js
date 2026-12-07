@@ -12,7 +12,7 @@
  * Horizon の「カートに追加」（追従バーを含む）は送信されない。
  */
 import { StandardEvents } from '@shopify/events';
-import { registerCartProvider } from './hl-cart-add.js';
+import { registerCartProvider } from '@theme/hl-cart-add';
 import {
   KANA_PATTERN,
   NAME_PATTERN,
@@ -31,7 +31,7 @@ import {
   onFortuneChange,
   syncFortunes,
   initStamp,
-} from './hl-engraving.js';
+} from '@theme/hl-engraving';
 
 class HlEngravingForm extends HTMLElement {
   /** @type {HTMLFormElement | null} */

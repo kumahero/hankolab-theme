@@ -27,7 +27,7 @@ import {
   cartSectionIds,
   announce,
   fetchJson,
-} from './hl-engraving.js';
+} from '@theme/hl-engraving';
 
 class HlEngravingEdit extends HTMLElement {
   #abortController = new AbortController();
