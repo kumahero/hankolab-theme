@@ -119,6 +119,7 @@
         data-testid="sticky-price-display"
       >
         {% render 'price', product_resource: product, show_sale_price_first: true %}
+        {%- render 'hl-sticky-total', section_id: section.id -%}{% comment %} hankolab: 有料オプションを含む合計の目安を出す（バーは JS で置き換わるため HTML に場所を置く。docs/plan.md 決定事項37） {% endcomment %}
       </div>
 
       <button

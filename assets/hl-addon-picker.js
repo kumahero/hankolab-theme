@@ -17,6 +17,15 @@ import { syncNoshiFields, handleNoshiEvent, readNoshiProperties, applyScene } fr
  * セールでの値引き額（通常価格 − 価格。セールでなければ 0）
  * @param {{ price: number, comparePrice?: number } | null} item
  */
+/** 合計が変わったことを追従カートバーに知らせるイベント */
+const TOTAL_CHANGE_EVENT = 'hl:total-change';
+
+/**
+ * 商品フォームごとの最後の合計（書式済み）。追従カートバーが後から描かれた・置き換わった場合に入れ直すのに使う
+ * @type {Map<string, string>}
+ */
+const lastTotals = new Map();
+
 const savingOf = (item) => (item && (item.comparePrice ?? 0) > item.price ? (item.comparePrice ?? 0) - item.price : 0);
 
 /**
@@ -263,6 +272,11 @@ class HlAddonPicker extends HTMLElement {
     this.#setAmount('gift', giftTotal, Boolean(gift));
     this.#setAmount('total', total, true);
 
+    // 追従カートバー（snippets/hl-sticky-total.liquid）にも同じ合計を出す（決定事項37）
+    const formId = this.dataset.formId ?? '';
+    lastTotals.set(formId, this.#money(total));
+    document.dispatchEvent(new CustomEvent(TOTAL_CHANGE_EVENT, { detail: { formId } }));
+
     const saleNote = this.querySelector('[data-sale-note]');
     if (saleNote instanceof HTMLElement) saleNote.hidden = saving <= 0;
     const savingCell = this.querySelector('[data-sale-saving]');
@@ -364,4 +378,59 @@ class HlAddonPicker extends HTMLElement {
 
 if (!customElements.get('hl-addon-picker')) {
   customElements.define('hl-addon-picker', HlAddonPicker);
+}
+
+/**
+ * 追従カートバーの「合計の目安（税込）」（snippets/hl-sticky-total.liquid。決定事項37）
+ *
+ * 合計欄（hl-addon-picker）が計算した合計を、同じ商品フォームのものだけ受け取って表示する。
+ * 追従カートバーはバリエーションを変えるたびにサーバーの HTML で置き換わり（assets/sticky-add-to-cart.js の morph）、
+ * この要素も初期の状態（隠した状態・金額なし）に戻るため、置き換えの後に最後の合計を入れ直す。
+ */
+class HlStickyTotal extends HTMLElement {
+  /** @type {AbortController | null} */
+  #abortController = null;
+
+  connectedCallback() {
+    this.#abortController = new AbortController();
+    const { signal } = this.#abortController;
+    document.addEventListener(TOTAL_CHANGE_EVENT, this.#onTotalChange, { signal });
+    this.closest('.shopify-section')?.addEventListener(StandardEvents.productSelect, this.#onProductSelect, { signal });
+    this.#apply();
+  }
+
+  disconnectedCallback() {
+    this.#abortController?.abort();
+  }
+
+  /** @param {Event} event */
+  #onTotalChange = (event) => {
+    if (/** @type {CustomEvent} */ (event).detail?.formId === this.dataset.formId) this.#apply();
+  };
+
+  /** バーの置き換え（同じ Promise の後に Horizon が行う）が終わってから入れ直す @param {Event} event */
+  #onProductSelect = async (event) => {
+    try {
+      await /** @type {any} */ (event).promise;
+    } catch {
+      // 失敗した場合も、今の表示に入れ直しておく
+    }
+    setTimeout(() => this.#apply(), 0);
+  };
+
+  /** 最後の合計を表示する。まだなければ隠したまま（Horizon の単価の表示が残る） */
+  #apply() {
+    const text = lastTotals.get(this.dataset.formId ?? '');
+    const amount = this.querySelector('[data-sticky-total]');
+    if (!text || !amount) {
+      this.hidden = true;
+      return;
+    }
+    amount.textContent = text;
+    this.hidden = false;
+  }
+}
+
+if (!customElements.get('hl-sticky-total')) {
+  customElements.define('hl-sticky-total', HlStickyTotal);
 }
