@@ -55,6 +55,21 @@
     display: none;
   }
 
+  /*
+    カートドロワー（右側のパネル）が開いている間は、追従カートバーを隠す（決定事項39）
+    - 開いたままページをスクロールすると、バーがドロワーの上に重なって表示されたため（2026-12-07 の実機確認）
+    - ドロワーが開いている間はバーの「カートに追加」は不要。PC 幅ではページが横に詰められる一方、バーは画面の中央に固定のため、ドロワーの下に半分隠れる形にもなる
+    - 重なり順（z-index）に頼らず、開いているドロワー（theme-drawer の open 属性。閉じ始めた時点で外れる）があるかで隠す。
+      Horizon 標準のファイル（sections/product-information.liquid）を変えないよう、バーに必ず入るこのスニペットに書く
+    - visibility: hidden で、見えないボタンにタブキーで移ったり、押せたりしないようにする
+  */
+  html:has(theme-drawer[open]) .sticky-add-to-cart__bar {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(calc(100% + 40px));
+  }
+
   @media screen and (min-width: 750px) {
     .hl-sticky-total__label {
       font-size: 12px;
