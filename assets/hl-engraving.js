@@ -19,12 +19,24 @@ export const MAX_FORTUNES = 3;
 export const OMAKASE = '職人におまかせ';
 export const FORTUNE_SEPARATOR = '、';
 
-/** 彫刻文字に使える文字: 漢字・ひらがな・カタカナ・英字（全角含む）と 々〆ヶー */
+/** 彫刻文字に使える文字: 漢字・ひらがな・カタカナ・英字（全角含む）と 々〆ヶー（snippets/hl-engraving-fields.liquid の pattern 属性と同じ文字にそろえる） */
 export const ENGRAVE_PATTERN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー]+$/u;
 /** ふりがな: ひらがなと長音のみ */
 export const KANA_PATTERN = /^[ぁ-ゖー]+$/u;
-/** 氏名: 記号・数字・絵文字を除く */
+/** 氏名: 記号・数字・絵文字を除く（blocks/hl-engraving-form.liquid の pattern 属性と同じ文字にそろえる） */
 export const NAME_PATTERN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・]+$/u;
+
+/**
+ * 漢字の直後に異体字セレクタ（字形を選ぶ目に見えない符号。IVS: U+E0100〜U+E01EF、SVS: U+FE00〜U+FE0F）が付いているか。
+ * 変換で特定の字形を選ぶと付くことがある。上の PATTERN では通らないため、エラー文を出し分けて
+ * 「想い・ご要望」への記入を案内する（docs/plan.md 決定事項36）。漢字の直後に限るのは、絵文字（❤️ など）と区別するため
+ */
+const VARIATION_SELECTOR_PATTERN = /\p{Script=Han}[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/u;
+/** @param {string} value */
+export const hasVariationSelector = (value) => VARIATION_SELECTOR_PATTERN.test(value);
+/** 異体字セレクタ付きの字のエラー文（彫刻文字・氏名で共通） */
+export const VARIATION_SELECTOR_MESSAGE =
+  'この字形は入力できません。ふつうの字で入力し、旧字体・異体字のご希望は「想い・ご要望」にお書きください。';
 
 /** @param {string} value */
 export const removeSpaces = (value) => value.replace(/[\s　]/g, '');
@@ -126,6 +138,7 @@ export function engravingError(stampKey, style, rawValue) {
   const length = charLength(value);
 
   if (value === '') return '彫刻文字を入力してください。';
+  if (hasVariationSelector(value)) return VARIATION_SELECTOR_MESSAGE;
   if (!ENGRAVE_PATTERN.test(value)) return '漢字・ひらがな・カタカナ・英字で入力してください（数字・記号・絵文字は使えません）。';
   if (length < min || length > max) return `「${style}」は${min}〜${max}文字で入力してください（現在${length}文字）。`;
   return '';
