@@ -19,11 +19,11 @@ export const MAX_FORTUNES = 3;
 export const OMAKASE = '職人におまかせ';
 export const FORTUNE_SEPARATOR = '、';
 
-/** 彫刻文字に使える文字: 漢字・ひらがな・カタカナ・英字（全角含む）と 々〆ヶー */
+/** 彫刻文字に使える文字: 漢字・ひらがな・カタカナ・英字（全角含む）と 々〆ヶー（snippets/hl-engraving-fields.liquid の pattern 属性と同じ文字にそろえる） */
 export const ENGRAVE_PATTERN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー]+$/u;
 /** ふりがな: ひらがなと長音のみ */
 export const KANA_PATTERN = /^[ぁ-ゖー]+$/u;
-/** 氏名: 記号・数字・絵文字を除く */
+/** 氏名: 記号・数字・絵文字を除く（blocks/hl-engraving-form.liquid の pattern 属性と同じ文字にそろえる） */
 export const NAME_PATTERN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・]+$/u;
 
 /**
