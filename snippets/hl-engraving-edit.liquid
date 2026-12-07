@@ -2,6 +2,7 @@
   hankolab: カートの行に「彫刻内容を変更」「熨斗の内容を変更」ボタンと、修正用のダイアログを出す。
   - 印鑑の行（_hl_addon がなく、彫刻文字を持つ行）: 書体・彫り方・縦横・彫刻文字・希望運気を変更できる。3本セットは3本分
   - ギフト包装の行（_hl_addon が gift）: 熨斗の有無・表書き・名入れ・のしの掛け方を変更できる
+  - カートに印鑑がなくケース・朱肉だけがあるとき: 最初のケース・朱肉の行に案内を出す（snippets/hl-addon-only-notice.liquid）
   素材・サイズ（バリエーション）は変えない。保存は assets/hl-engraving-edit.js が /cart/change.js で行う。
   カートの行は Horizon のカートフォーム（#cart-form）の中にあり form を入れ子にできないため、
   ダイアログは <template> に入れておき、開くときに JS が body の直下に複製する。
@@ -64,6 +65,12 @@
     endif
   endif
 -%}
+
+{%- comment -%}
+  カートに印鑑がなく、ケース・朱肉だけがあるときの案内（docs/plan.md 決定事項32）。
+  カートの行ごとに描画される場所がここだけなので、Horizon 標準ファイルを増やさずに相乗りする
+{%- endcomment -%}
+{%- render 'hl-addon-only-notice', item: item, context: context -%}
 
 {%- if kind != blank -%}
   <hl-engraving-edit
