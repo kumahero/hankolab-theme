@@ -21,6 +21,9 @@
   <span class="hl-sticky-total__amount" data-sticky-total></span>
 </hl-sticky-total>
 
+{%- comment -%} カートドロワーが開いている間は、追従カートバーを隠す（決定事項39。CSS では実機で隠れなかったため JS で行う） {%- endcomment -%}
+<script src="{{ 'hl-sticky-bar.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
 {% stylesheet %}
   /* hankolab: 追従カートバーの合計（モバイルファースト: 375px 基準） */
   .hl-sticky-total {
@@ -53,21 +56,6 @@
   /* 合計を出している間は、Horizon の単価の表示を隠す（同じ価格欄の中の、合計以外の要素） */
   .sticky-add-to-cart__price:has(> .hl-sticky-total:not([hidden])) > :not(.hl-sticky-total) {
     display: none;
-  }
-
-  /*
-    カートドロワー（右側のパネル）が開いている間は、追従カートバーを隠す（決定事項39）
-    - 開いたままページをスクロールすると、バーがドロワーの上に重なって表示されたため（2026-12-07 の実機確認）
-    - ドロワーが開いている間はバーの「カートに追加」は不要。PC 幅ではページが横に詰められる一方、バーは画面の中央に固定のため、ドロワーの下に半分隠れる形にもなる
-    - 重なり順（z-index）に頼らず、開いているドロワー（theme-drawer の open 属性。閉じ始めた時点で外れる）があるかで隠す。
-      Horizon 標準のファイル（sections/product-information.liquid）を変えないよう、バーに必ず入るこのスニペットに書く
-    - visibility: hidden で、見えないボタンにタブキーで移ったり、押せたりしないようにする
-  */
-  html:has(theme-drawer[open]) .sticky-add-to-cart__bar {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateX(-50%) translateY(calc(100% + 40px));
   }
 
   @media screen and (min-width: 750px) {
