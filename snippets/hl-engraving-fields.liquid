@@ -135,7 +135,7 @@
 
 {%- comment -%} 彫刻文字 {%- endcomment -%}
 <div class="hl-engrave__field">
-  <label for="{{ sid }}-text">彫刻文字<span class="hl-engrave__req">必須</span></label>
+  <label for="{{ sid }}-text">彫刻文字<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
   {%- comment -%}
     pattern: JS が読み込めない場合でもブラウザが止めるよう、使える文字を属性でも指定する
     （assets/hl-engraving.js の ENGRAVE_PATTERN と同じ文字。空白は JS が取り除くので許す。決定事項36）。
@@ -160,7 +160,13 @@
   <p class="hl-engrave__error" id="{{ sid }}-text-error" data-error hidden></p>
 </div>
 
-{%- comment -%} 希望運気（最大3つ／職人におまかせは排他） {%- endcomment -%}
+{%- comment -%}
+  希望運気（最大3つ／職人におまかせは排他）
+  - 3つ選んだ後の残りは disabled ではなく aria-disabled にする。disabled だとタブキーで飛ばされ、
+    キーボードやスクリーンリーダーで選択肢と理由が分からなくなるため（押されたら JS が選ばずに戻し、理由を読み上げる）
+  - 理由の文（data-fortune-status）は、各選択肢の説明として aria-describedby で結び付ける
+    （グループ（fieldset）の説明をどこまで読み上げるかはスクリーンリーダーによって違うため、選択肢そのものに付ける）
+{%- endcomment -%}
 <fieldset class="hl-engrave__fortunes">
   <legend class="hl-engrave__label">希望運気<span class="hl-engrave__note">（最大3つまで）</span></legend>
   <div class="hl-engrave__pills">
@@ -176,18 +182,18 @@
           endif
         -%}
         <label class="hl-engrave__pill">
-          <input type="checkbox" value="{{ fortune_name | escape }}" data-role="fortune"
-            {% if fortune_checked %}checked{% elsif selected_fortune_count >= 3 %}disabled{% endif %}>
+          <input type="checkbox" value="{{ fortune_name | escape }}" data-role="fortune" aria-describedby="{{ sid }}-fortune-status"
+            {% if fortune_checked %}checked{% elsif selected_fortune_count >= 3 %}aria-disabled="true"{% endif %}>
           <span>{{ fortune_name | escape }}</span>
         </label>
       {%- endif -%}
     {%- endfor -%}
     <label class="hl-engrave__pill hl-engrave__pill--wide">
-      <input type="checkbox" value="職人におまかせ" data-role="fortune-omakase" {% if omakase %}checked{% endif %}>
+      <input type="checkbox" value="職人におまかせ" data-role="fortune-omakase" aria-describedby="{{ sid }}-fortune-status" {% if omakase %}checked{% endif %}>
       <span>職人におまかせ</span>
     </label>
   </div>
-  <p class="hl-engrave__hint" data-fortune-status aria-live="polite"></p>
+  <p class="hl-engrave__hint" id="{{ sid }}-fortune-status" data-fortune-status aria-live="polite"></p>
   {%- liquid
     assign fortune_value = '職人におまかせ'
     if omakase == false
@@ -316,7 +322,8 @@
     outline-offset: 2px;
   }
 
-  .hl-engrave__pill input:disabled + span {
+  .hl-engrave__pill input:disabled + span,
+  .hl-engrave__pill input[aria-disabled='true'] + span {
     opacity: 0.4;
     cursor: not-allowed;
   }

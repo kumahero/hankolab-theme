@@ -92,25 +92,25 @@
 
       <div class="hl-engrave__name-grid">
         <div class="hl-engrave__field">
-          <label for="{{ uid }}-user-sei">姓<span class="hl-engrave__req">必須</span></label>
+          <label for="{{ uid }}-user-sei">姓<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
           <input id="{{ uid }}-user-sei" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="sei"
             autocomplete="family-name" maxlength="10" pattern="[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・\s　]+" title="記号・数字・絵文字は使えません" placeholder="山田" required aria-describedby="{{ uid }}-user-sei-error">
           <p class="hl-engrave__error" id="{{ uid }}-user-sei-error" data-error hidden></p>
         </div>
         <div class="hl-engrave__field">
-          <label for="{{ uid }}-user-mei">名<span class="hl-engrave__req">必須</span></label>
+          <label for="{{ uid }}-user-mei">名<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
           <input id="{{ uid }}-user-mei" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="mei"
             autocomplete="given-name" maxlength="10" pattern="[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・\s　]+" title="記号・数字・絵文字は使えません" placeholder="太郎" required aria-describedby="{{ uid }}-user-mei-error">
           <p class="hl-engrave__error" id="{{ uid }}-user-mei-error" data-error hidden></p>
         </div>
         <div class="hl-engrave__field">
-          <label for="{{ uid }}-user-sei-kana">せい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+          <label for="{{ uid }}-user-sei-kana">せい（ふりがな）<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
           <input id="{{ uid }}-user-sei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="sei_kana"
             maxlength="20" placeholder="やまだ" required aria-describedby="{{ uid }}-user-sei-kana-error">
           <p class="hl-engrave__error" id="{{ uid }}-user-sei-kana-error" data-error hidden></p>
         </div>
         <div class="hl-engrave__field">
-          <label for="{{ uid }}-user-mei-kana">めい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+          <label for="{{ uid }}-user-mei-kana">めい（ふりがな）<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
           <input id="{{ uid }}-user-mei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="user" data-part="mei_kana"
             maxlength="20" placeholder="たろう" required aria-describedby="{{ uid }}-user-mei-kana-error">
           <p class="hl-engrave__error" id="{{ uid }}-user-mei-kana-error" data-error hidden></p>
@@ -128,25 +128,25 @@
         <p class="hl-engrave__sublegend">ご購入者のお名前（贈り物の場合）</p>
         <div class="hl-engrave__name-grid">
           <div class="hl-engrave__field">
-            <label for="{{ uid }}-buyer-sei">姓<span class="hl-engrave__req">必須</span></label>
+            <label for="{{ uid }}-buyer-sei">姓<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
             <input id="{{ uid }}-buyer-sei" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="sei"
               autocomplete="family-name" maxlength="10" pattern="[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・\s　]+" title="記号・数字・絵文字は使えません" required disabled aria-describedby="{{ uid }}-buyer-sei-error">
             <p class="hl-engrave__error" id="{{ uid }}-buyer-sei-error" data-error hidden></p>
           </div>
           <div class="hl-engrave__field">
-            <label for="{{ uid }}-buyer-mei">名<span class="hl-engrave__req">必須</span></label>
+            <label for="{{ uid }}-buyer-mei">名<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
             <input id="{{ uid }}-buyer-mei" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="mei"
               autocomplete="given-name" maxlength="10" pattern="[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-zＡ-Ｚａ-ｚ々〆ヶー・\s　]+" title="記号・数字・絵文字は使えません" required disabled aria-describedby="{{ uid }}-buyer-mei-error">
             <p class="hl-engrave__error" id="{{ uid }}-buyer-mei-error" data-error hidden></p>
           </div>
           <div class="hl-engrave__field">
-            <label for="{{ uid }}-buyer-sei-kana">せい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+            <label for="{{ uid }}-buyer-sei-kana">せい（ふりがな）<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
             <input id="{{ uid }}-buyer-sei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="sei_kana"
               maxlength="20" required disabled aria-describedby="{{ uid }}-buyer-sei-kana-error">
             <p class="hl-engrave__error" id="{{ uid }}-buyer-sei-kana-error" data-error hidden></p>
           </div>
           <div class="hl-engrave__field">
-            <label for="{{ uid }}-buyer-mei-kana">めい（ふりがな）<span class="hl-engrave__req">必須</span></label>
+            <label for="{{ uid }}-buyer-mei-kana">めい（ふりがな）<span class="hl-engrave__req" aria-hidden="true">必須</span></label>
             <input id="{{ uid }}-buyer-mei-kana" type="text" form="{{ form_id }}" data-role="name" data-person="buyer" data-part="mei_kana"
               maxlength="20" required disabled aria-describedby="{{ uid }}-buyer-mei-kana-error">
             <p class="hl-engrave__error" id="{{ uid }}-buyer-mei-kana-error" data-error hidden></p>

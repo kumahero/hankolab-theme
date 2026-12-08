@@ -170,6 +170,16 @@ export function onFortuneChange(stamp, changed) {
   const omakase = omakaseBox(stamp);
   const boxes = fortuneBoxes(stamp);
 
+  // 4つ目: 選べない選択肢（aria-disabled）が押されたら、選ばずに戻して理由を出す。
+  // disabled にしないのは、タブキーで飛ばされず、キーボードやスクリーンリーダーでも選択肢と理由が分かるようにするため
+  if (changed.dataset.role === 'fortune' && changed.checked && changed.getAttribute('aria-disabled') === 'true') {
+    changed.checked = false;
+    syncFortunes(stamp);
+    const status = stamp.querySelector('[data-fortune-status]');
+    if (status) status.textContent = `希望運気は${MAX_FORTUNES}つまでです。「${changed.value}」を選ぶ場合は、選択中のものを外してください。`;
+    return;
+  }
+
   if (changed.dataset.role === 'fortune-omakase') {
     if (changed.checked) for (const box of boxes) box.checked = false;
   } else if (changed.checked && omakase) {
@@ -183,14 +193,22 @@ export function onFortuneChange(stamp, changed) {
   syncFortunes(stamp);
 }
 
-/** 最大3つ: 選択数に応じて残りを無効化し、理由を表示して、hidden（送信用の値）に反映する @param {HTMLElement} stamp */
+/**
+ * 最大3つ: 選択数に応じて残りを「選べない」状態（aria-disabled）にし、理由を表示して、hidden（送信用の値）に反映する。
+ * disabled にしないのは、タブキーで飛ばされないようにするため（押された場合は onFortuneChange が戻す）
+ * @param {HTMLElement} stamp
+ */
 export function syncFortunes(stamp) {
   const omakase = omakaseBox(stamp);
   const boxes = fortuneBoxes(stamp);
   const selected = boxes.filter((box) => box.checked).map((box) => box.value);
   const isFull = selected.length >= MAX_FORTUNES;
 
-  for (const box of boxes) box.disabled = isFull && !box.checked;
+  for (const box of boxes) {
+    box.disabled = false;
+    if (isFull && !box.checked) box.setAttribute('aria-disabled', 'true');
+    else box.removeAttribute('aria-disabled');
+  }
 
   const status = stamp.querySelector('[data-fortune-status]');
   if (status) {
