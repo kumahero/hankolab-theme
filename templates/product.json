@@ -397,6 +397,173 @@
                   "settings": {}
                 }
               }
+            },
+            "hl_purchase_info": {
+              "type": "accordion",
+              "name": "お買い物について",
+              "settings": {
+                "icon": "caret",
+                "dividers": true,
+                "type_preset": "h6"
+              },
+              "blocks": {
+                "shipping": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "配送時期・送料",
+                    "open_by_default": false
+                  },
+                  "blocks": {
+                    "text": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<ul><li><strong>発送までの日数</strong>：受注生産（名入れ彫刻）のため、ご注文確定後 7〜14営業日以内に発送いたします。</li><li><strong>配送方法・送料</strong>：宅配便または追跡可能メール便にてお届けします。送料は全国一律 550円（税込）、11,000円（税込）以上のご購入で送料無料です。</li><li><strong>お急ぎの場合</strong>：制作スケジュールにより調整可能な場合がございますので、ご注文前にお問い合わせ窓口までご相談ください。</li></ul>",
+                        "width": "100%",
+                        "max_width": "normal",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "0.875rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      }
+                    },
+                    "links": {
+                      "type": "hl-purchase-links",
+                      "settings": {
+                        "show_legal": false,
+                        "show_refund": false,
+                        "show_shipping": true,
+                        "padding-block-start": 8,
+                        "padding-block-end": 0
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "text",
+                    "links"
+                  ]
+                },
+                "returns": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "返品・交換",
+                    "open_by_default": false
+                  },
+                  "blocks": {
+                    "text": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<ul><li><strong>お客様都合による返品・交換</strong>：受注生産・名入れ商品の性質上、ご注文確定後のキャンセル、およびお客様都合（イメージ違い・入力ミスなど）による返品・交換は原則としてお受けできません。</li><li><strong>不良品・誤刻時の対応</strong>：万が一、商品の破損・汚損や当店の起因による彫刻内容の誤り・誤配送があった場合は、商品到着後 7日以内にお問い合わせ窓口までご連絡ください。送料当社負担にて速やかに良品と交換、または返金対応いたします。</li></ul>",
+                        "width": "100%",
+                        "max_width": "normal",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "0.875rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      }
+                    },
+                    "links": {
+                      "type": "hl-purchase-links",
+                      "settings": {
+                        "show_legal": false,
+                        "show_refund": true,
+                        "show_shipping": false,
+                        "padding-block-start": 8,
+                        "padding-block-end": 0
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "text",
+                    "links"
+                  ]
+                },
+                "payment": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "お支払い方法",
+                    "open_by_default": false
+                  },
+                  "blocks": {
+                    "text": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<ul><li><strong>ご利用可能なお支払い方法</strong>：クレジットカード決済、各種キャッシュレス決済、コンビニ決済、銀行振込をご利用いただけます。</li><li><strong>手数料</strong>：クレジットカード決済は手数料無料です。コンビニ決済・銀行振込をご利用の場合、所定の手数料はお客様負担となります。</li></ul>",
+                        "width": "100%",
+                        "max_width": "normal",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "0.875rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      }
+                    },
+                    "links": {
+                      "type": "hl-purchase-links",
+                      "settings": {
+                        "show_legal": true,
+                        "show_refund": false,
+                        "show_shipping": false,
+                        "padding-block-start": 8,
+                        "padding-block-end": 0
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "text",
+                    "links"
+                  ]
+                }
+              },
+              "block_order": [
+                "shipping",
+                "returns",
+                "payment"
+              ]
+            },
+            "hl_purchase_links": {
+              "type": "hl-purchase-links",
+              "settings": {
+                "show_legal": true,
+                "show_refund": true,
+                "show_shipping": true,
+                "padding-block-start": 8,
+                "padding-block-end": 0
+              }
             }
           },
           "block_order": [
@@ -407,7 +574,9 @@
             "hl_engraving_form",
             "hl_addon_picker",
             "buy_buttons_eYQEYi",
-            "text_aEtTtq"
+            "hl_purchase_links",
+            "text_aEtTtq",
+            "hl_purchase_info"
           ]
         }
       },

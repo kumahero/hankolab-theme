@@ -2117,5 +2117,19 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "購入前の案内",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "カート・商品ページに出す「特定商取引法に基づく表記」へのリンク先です。未設定の場合は、管理画面の「設定 > ポリシー」から特定商取引法の表記を探して使います。"
+      },
+      {
+        "type": "url",
+        "id": "hl_legal_notice_url",
+        "label": "特定商取引法に基づく表記の URL"
+      }
+    ]
   }
 ]
