@@ -24,7 +24,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 購入前の案内（特定商取引法・返品と交換・配送と送料・支払い方法） | ✅ 完了 | `snippets/hl-purchase-links.liquid`、`blocks/hl-purchase-links.liquid`、`templates/product.json` | [#24](https://github.com/kumahero/hankolab-theme/pull/24) |
 | 追従カートバーに合計の目安（税込）を表示 | ✅ 完了 | `snippets/hl-sticky-total.liquid`、`assets/hl-addon-picker.js` | [#21](https://github.com/kumahero/hankolab-theme/pull/21) |
 | 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | [#19](https://github.com/kumahero/hankolab-theme/pull/19) |
-| 日本語フォント（Noto Sans Japanese）と文字組み（行間・改行） | ✅ 完了 | `snippets/hl-japanese-typography.liquid`、`config/settings_data.json` | [#29](https://github.com/kumahero/hankolab-theme/pull/29) |
+| 日本語フォント（端末のフォント）と文字組み（行間・改行） | ✅ 完了 | `snippets/hl-japanese-typography.liquid`、`config/settings_data.json` | [#29](https://github.com/kumahero/hankolab-theme/pull/29) |
 
 ### 実装の見どころ
 
