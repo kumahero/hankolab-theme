@@ -17,13 +17,13 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | カートでの彫刻内容の修正 | ✅ 完了 | `snippets/hl-engraving-edit.liquid`、`assets/hl-engraving-edit.js`、`assets/hl-engraving.js` | [#8](https://github.com/kumahero/hankolab-theme/pull/8) |
 | カートでのギフト包装・熨斗の追加・内容変更 | ✅ 完了 | `blocks/hl-gift-wrap.liquid`、`assets/hl-gift-wrap.js`、`snippets/hl-engraving-edit.liquid` | [#8](https://github.com/kumahero/hankolab-theme/pull/8) |
 | カートで印鑑を削除・数量変更したときのケースの連動 | ✅ 完了 | `assets/hl-case-sync.js`、`snippets/hl-cart-scripts.liquid` | [#9](https://github.com/kumahero/hankolab-theme/pull/9)、[#10](https://github.com/kumahero/hankolab-theme/pull/10) |
-| 商品ページの素材比較表 | ✅ 完了 | `blocks/hl-material-compare.liquid`、`blocks/_hl-material-compare-item.liquid`、`assets/hl-material-compare.js` | — |
-| カートにケース・朱肉だけがあるときの案内 | ✅ 完了 | `snippets/hl-addon-only-notice.liquid` | — |
-| セール中の価格の表示（合計欄・オプション・素材比較表・トップ） | ✅ 完了 | `snippets/hl-sale-price.liquid`、`assets/hl-addon-picker.js` | — |
-| 商品ページの合計を「目安」と明記（割引コード・送料を含まない） | ✅ 完了 | `blocks/hl-addon-picker.liquid` | — |
-| 購入前の案内（特定商取引法・返品と交換・配送と送料・支払い方法） | ✅ 完了 | `snippets/hl-purchase-links.liquid`、`blocks/hl-purchase-links.liquid`、`templates/product.json` | — |
-| 追従カートバーに合計の目安（税込）を表示 | ✅ 完了 | `snippets/hl-sticky-total.liquid`、`assets/hl-addon-picker.js` | — |
-| 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | — |
+| 商品ページの素材比較表 | ✅ 完了 | `blocks/hl-material-compare.liquid`、`blocks/_hl-material-compare-item.liquid`、`assets/hl-material-compare.js` | [#13](https://github.com/kumahero/hankolab-theme/pull/13) |
+| カートにケース・朱肉だけがあるときの案内 | ✅ 完了 | `snippets/hl-addon-only-notice.liquid` | [#15](https://github.com/kumahero/hankolab-theme/pull/15) |
+| セール中の価格の表示（合計欄・オプション・素材比較表・トップ） | ✅ 完了 | `snippets/hl-sale-price.liquid`、`assets/hl-addon-picker.js` | [#17](https://github.com/kumahero/hankolab-theme/pull/17) |
+| 商品ページの合計を「目安」と明記（割引コード・送料を含まない） | ✅ 完了 | `blocks/hl-addon-picker.liquid` | [#18](https://github.com/kumahero/hankolab-theme/pull/18) |
+| 購入前の案内（特定商取引法・返品と交換・配送と送料・支払い方法） | ✅ 完了 | `snippets/hl-purchase-links.liquid`、`blocks/hl-purchase-links.liquid`、`templates/product.json` | [#24](https://github.com/kumahero/hankolab-theme/pull/24) |
+| 追従カートバーに合計の目安（税込）を表示 | ✅ 完了 | `snippets/hl-sticky-total.liquid`、`assets/hl-addon-picker.js` | [#21](https://github.com/kumahero/hankolab-theme/pull/21) |
+| 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | [#19](https://github.com/kumahero/hankolab-theme/pull/19) |
 
 ### 実装の見どころ
 
