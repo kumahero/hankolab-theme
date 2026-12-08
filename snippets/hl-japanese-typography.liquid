@@ -1,12 +1,16 @@
 {%- doc -%}
   hankolab: 日本語の文字組み（行間・改行）（docs/plan.md 決定事項43）
-  - フォントは Noto Sans Japanese（テーマ設定）。Horizon の行間の初期値は欧文向け（見出し 1.0〜1.2、本文 1.4〜1.6）で、
-    日本語では見出しが2行になると漢字が上下で詰まって見えるため、ページが日本語のときだけ行間の段階の値を置き換える
+  - フォントは端末のフォント（テーマ設定は「System UI」）。和文フォントを読み込むと 1つの太さで約 2MB あり、
+    遅い回線では表示が大きく遅れるため（決定事項43の追記）。System UI の並びは欧文のフォント名だけなので、日本語の端末の
+    フォント名を含む並びに置き換える（iPhone・Mac はヒラギノ、Android は Noto Sans CJK、Windows はメイリオ。読み込みは 0）
+  - Horizon の行間の初期値は欧文向け（見出し 1.0〜1.2、本文 1.4〜1.6）で、
+    日本語では見出しが2行になると漢字が上下で詰まって見えるため、行間の段階の値を置き換える
     （.claude/skills/mobile-first-cro の基準: 見出し 1.3〜1.5、本文 1.7〜1.9）
   - テーマエディタの「詰める・普通・ゆったり」の選択はそのまま意味を持つ（段階ごとに日本語向けの値にする）。
     ボタンなどに使う詰めた行間（body-tight）は変えない
   - 見出しは文節の切れ目で改行する（word-break: auto-phrase。対応していないブラウザでは今までどおり）
   - 本文は行頭禁則を厳しめにする（line-break: strict。小さい「っ」「ゃ」などが行頭に来にくくなる）
+  - ページの言語（:lang(ja)）では絞らない。ストアの既定の言語が英語だと html の lang が en になり、効かなくなるため
   - stylesheet タグではなく、style 要素をそのまま書き出す（レイアウトの <head> から読み込み、確実に効かせるため）
   layout/theme.liquid と layout/password.liquid の <head> から、theme-styles-variables の後に呼ぶ。
 
@@ -15,8 +19,13 @@
 {%- enddoc -%}
 
 <style>
-  /* hankolab: 日本語の文字組み（:lang(ja) で日本語のページだけに効かせる） */
-  :root:lang(ja) {
+  /* hankolab: 日本語の文字組み（ページの言語に関係なく効かせる。ストアの言語が英語のままでも、画面は日本語のため） */
+  html:root {
+    --hl-font-ja: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+    --font-body--family: var(--hl-font-ja);
+    --font-subheading--family: var(--hl-font-ja);
+    --font-heading--family: var(--hl-font-ja);
+    --font-accent--family: var(--hl-font-ja);
     --line-height--display-tight: 1.3;
     --line-height--display-normal: 1.4;
     --line-height--display-loose: 1.5;
@@ -25,11 +34,11 @@
     --line-height--body-loose: 1.8;
   }
 
-  :lang(ja) body {
+  body {
     line-break: strict;
   }
 
-  :lang(ja) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+  :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
     word-break: auto-phrase;
     overflow-wrap: anywhere;
   }
