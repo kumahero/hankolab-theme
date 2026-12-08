@@ -1,0 +1,78 @@
+{%- doc -%}
+  hankolab: 購入前に確認する案内へのリンク（商品ページ用のブロック。docs/plan.md 決定事項40）
+  中身は snippets/hl-purchase-links.liquid。商品詳細の欄や、アコーディオンの行（_accordion-row）の中に置ける。
+  どのリンクを出すかは、ブロックの設定で選ぶ。
+{%- enddoc -%}
+
+<div
+  class="hl-purchase-links-block spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {%- render 'hl-purchase-links',
+    show_legal: block.settings.show_legal,
+    show_refund: block.settings.show_refund,
+    show_shipping: block.settings.show_shipping
+  -%}
+</div>
+
+{% schema %}
+{
+  "name": "購入前の案内リンク",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "特定商取引法に基づく表記の URL は、テーマ設定の「購入前の案内」で指定します。返品・交換、配送・送料は、管理画面の「設定 > ポリシー」の内容があるときだけ表示されます。"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_legal",
+      "label": "特定商取引法に基づく表記",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_refund",
+      "label": "返品・交換について",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping",
+      "label": "配送・送料について",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "余白"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "上",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "下",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "購入前の案内リンク",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

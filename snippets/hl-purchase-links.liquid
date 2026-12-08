@@ -1,0 +1,114 @@
+{%- doc -%}
+  hankolab: 購入前に確認する案内へのリンク（docs/plan.md 決定事項40）
+  - 特定商取引法に基づく表記: テーマ設定（hl_legal_notice_url）の URL。未設定なら、ストアのポリシーの一覧から
+    タイトルに「特定商取引」を含むもの、または URL に「legal-notice」を含むものを探して使う
+    （Liquid に特定商取引法の表記を直接取り出す手段は公式ドキュメントにないため）
+  - 返品・交換、配送・送料: 管理画面の「ポリシー」の返品ポリシー・配送ポリシー。中身が空なら出さない
+  - リンクが1つもなければ何も出さない
+  カート（snippets/cart-summary.liquid。ページとドロワー共通）と、商品ページのブロック（blocks/hl-purchase-links.liquid）から呼ぶ。
+
+  @param {boolean} [show_legal] - 特定商取引法に基づく表記を出すか（初期値 true）
+  @param {boolean} [show_refund] - 返品・交換についてを出すか（初期値 true）
+  @param {boolean} [show_shipping] - 配送・送料についてを出すか（初期値 true）
+
+  @example
+  {% render 'hl-purchase-links' %}
+  {% render 'hl-purchase-links', show_refund: false, show_shipping: false %}
+{%- enddoc -%}
+
+{%- liquid
+  assign legal_url = settings.hl_legal_notice_url
+  if legal_url == blank
+    for policy in shop.policies
+      if policy.title contains '特定商取引' or policy.url contains 'legal-notice'
+        assign legal_url = policy.url
+        break
+      endif
+    endfor
+  endif
+
+  assign links_html = ''
+  unless show_legal == false
+    if legal_url != blank
+      capture link
+        echo '<li><a href="' | append: legal_url | append: '">特定商取引法に基づく表記</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+  unless show_refund == false
+    if shop.refund_policy.body != blank
+      capture link
+        echo '<li><a href="' | append: shop.refund_policy.url | append: '">返品・交換について</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+  unless show_shipping == false
+    if shop.shipping_policy.body != blank
+      capture link
+        echo '<li><a href="' | append: shop.shipping_policy.url | append: '">配送・送料について</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+-%}
+
+{%- if links_html != blank -%}
+  <ul class="hl-purchase-links" aria-label="購入前のご案内">
+    {{- links_html -}}
+  </ul>
+{%- endif -%}
+
+{% stylesheet %}
+  /*
+    hankolab: 購入前の案内のリンク（モバイルファースト: 375px 基準）
+    - 押しやすさ: 文字は 14px、リンク1つずつに上下の余白を取り、押せる範囲の高さを 40px 以上にする（スマホの指でも押しやすく、WCAG 2.5.8 の 24px も満たす）
+    - 間隔: リンク同士は横 8px（押せる範囲の左右の余白と合わせて約 24px）あけ、隣を押し間違えないようにする
+  */
+  .hl-purchase-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 8px;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* inline-block だと行の余白が下に付いて高さが増えるため、block にする */
+  .hl-purchase-links a {
+    display: block;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 8px;
+    color: rgb(var(--color-foreground-rgb) / 0.8);
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-purchase-links a:hover {
+    color: var(--color-foreground);
+  }
+
+  .hl-purchase-links a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  /* 商品ページのブロックでは左にそろえる（左端の余白を打ち消して、説明文の行頭とそろえる） */
+  .hl-purchase-links-block .hl-purchase-links {
+    justify-content: flex-start;
+    margin-inline-start: -8px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hl-purchase-links {
+      gap: 0 12px;
+    }
+  }
+{% endstylesheet %}
