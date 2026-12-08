@@ -1,0 +1,93 @@
+{%- doc -%}
+  hankolab: 購入前に確認する案内へのリンク（docs/plan.md 決定事項40）
+  - 特定商取引法に基づく表記: テーマ設定（hl_legal_notice_url）の URL。未設定なら、ストアのポリシーの一覧から
+    タイトルに「特定商取引」を含むもの、または URL に「legal-notice」を含むものを探して使う
+    （Liquid に特定商取引法の表記を直接取り出す手段は公式ドキュメントにないため）
+  - 返品・交換、配送・送料: 管理画面の「ポリシー」の返品ポリシー・配送ポリシー。中身が空なら出さない
+  - リンクが1つもなければ何も出さない
+  カート（snippets/cart-summary.liquid。ページとドロワー共通）と、商品ページのブロック（blocks/hl-purchase-links.liquid）から呼ぶ。
+
+  @param {boolean} [show_legal] - 特定商取引法に基づく表記を出すか（初期値 true）
+  @param {boolean} [show_refund] - 返品・交換についてを出すか（初期値 true）
+  @param {boolean} [show_shipping] - 配送・送料についてを出すか（初期値 true）
+
+  @example
+  {% render 'hl-purchase-links' %}
+  {% render 'hl-purchase-links', show_refund: false, show_shipping: false %}
+{%- enddoc -%}
+
+{%- liquid
+  assign legal_url = settings.hl_legal_notice_url
+  if legal_url == blank
+    for policy in shop.policies
+      if policy.title contains '特定商取引' or policy.url contains 'legal-notice'
+        assign legal_url = policy.url
+        break
+      endif
+    endfor
+  endif
+
+  assign links_html = ''
+  unless show_legal == false
+    if legal_url != blank
+      capture link
+        echo '<li><a href="' | append: legal_url | append: '">特定商取引法に基づく表記</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+  unless show_refund == false
+    if shop.refund_policy.body != blank
+      capture link
+        echo '<li><a href="' | append: shop.refund_policy.url | append: '">返品・交換について</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+  unless show_shipping == false
+    if shop.shipping_policy.body != blank
+      capture link
+        echo '<li><a href="' | append: shop.shipping_policy.url | append: '">配送・送料について</a></li>'
+      endcapture
+      assign links_html = links_html | append: link
+    endif
+  endunless
+-%}
+
+{%- if links_html != blank -%}
+  <ul class="hl-purchase-links" aria-label="購入前のご案内">
+    {{- links_html -}}
+  </ul>
+{%- endif -%}
+
+{% stylesheet %}
+  /* hankolab: 購入前の案内のリンク（モバイルファースト: 375px 基準） */
+  .hl-purchase-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .hl-purchase-links a {
+    color: rgb(var(--color-foreground-rgb) / 0.75);
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .hl-purchase-links a:hover {
+    color: var(--color-foreground);
+  }
+
+  /* 商品ページのブロックでは左にそろえ、文字を少し大きくする */
+  .hl-purchase-links-block .hl-purchase-links {
+    justify-content: flex-start;
+    font-size: 13px;
+  }
+{% endstylesheet %}

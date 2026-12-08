@@ -278,6 +278,8 @@
       {{ content_for_additional_checkout_buttons }}
     </div>
   {% endif %}
+
+  {%- render 'hl-purchase-links' -%}{% comment %} hankolab: 特定商取引法・返品・配送の案内を購入手続きの近くに出す（docs/plan.md 決定事項40） {% endcomment %}
 </div>
 
 {% stylesheet %}
