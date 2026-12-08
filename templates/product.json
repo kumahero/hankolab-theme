@@ -16,7 +16,7 @@
           "type": "disclosures",
           "name": "t:names.disclosures",
           "settings": {
-            "heading": "Disclosures",
+            "heading": "商品に関する表示",
             "heading_preset": "h5",
             "open_by_default": false,
             "icon": "caret",
@@ -602,7 +602,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h3>You may also like </h3>",
+            "text": "<h3>こちらもおすすめ</h3>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
