@@ -196,7 +196,7 @@
             "recommend": "銀行印",
             "text": "<p>お子さまの名前で作る銀行印。お祝い金の口座づくりに、一生ものの贈り物を。</p>",
             "button_1_label": "銀行印を見る",
-            "button_1_link": "shopify://collections/all",
+            "button_1_link": "shopify://collections/銀行印",
             "button_2_label": "",
             "button_2_link": ""
           }
@@ -210,7 +210,7 @@
             "recommend": "実印・3本セット",
             "text": "<p>社会に出る節目に。契約や手続きで必要になる実印と、日常で使う印鑑をそろえて。</p>",
             "button_1_label": "実印を見る",
-            "button_1_link": "shopify://collections/all",
+            "button_1_link": "shopify://collections/実印",
             "button_2_label": "3本セットを見る",
             "button_2_link": "shopify://collections/all"
           }
