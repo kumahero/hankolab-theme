@@ -101,6 +101,8 @@
         "card_hl1": {
           "type": "card",
           "settings": {
+            "image_desktop": "shopify://shop_images/03_personal_jitsuin.png",
+            "image_mobile": "shopify://shop_images/03_personal_jitsuin.png",
             "illustration": "jitsuin",
             "product": "",
             "label": "役所に登録",
@@ -114,6 +116,8 @@
         "card_hl2": {
           "type": "card",
           "settings": {
+            "image_desktop": "shopify://shop_images/05_personal_ginkoin.png",
+            "image_mobile": "shopify://shop_images/05_personal_ginkoin.png",
             "illustration": "ginkouin",
             "product": "",
             "label": "金融機関に登録",
@@ -127,6 +131,8 @@
         "card_hl3": {
           "type": "card",
           "settings": {
+            "image_desktop": "shopify://shop_images/04_personal_mitomein.png",
+            "image_mobile": "shopify://shop_images/04_personal_mitomein.png",
             "illustration": "mitomein",
             "product": "",
             "label": "毎日使える",
@@ -140,6 +146,8 @@
         "card_hl4": {
           "type": "card",
           "settings": {
+            "image_desktop": "shopify://shop_images/02_personal_hanko_3piece_set.png",
+            "image_mobile": "shopify://shop_images/02_personal_hanko_3piece_set.png",
             "illustration": "set",
             "product": "",
             "label": "おすすめ",
