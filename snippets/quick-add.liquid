@@ -54,6 +54,20 @@
     assign render_add = false
     assign render_choose = true
   endif
+
+  # hankolab: 印鑑（彫刻内容の入力が必要な商品）は、定期購入と同じく商品ページへ移る（docs/plan.md 決定事項44）
+  # クイック追加の画面では彫刻の入力欄の処理が動かず、カートに入れられないため
+  assign hl_requires_pdp = false
+  capture hl_seal_type
+    render 'hl-seal-type', product: product
+  endcapture
+  assign hl_seal_type = hl_seal_type | strip
+  if hl_seal_type != blank
+    assign hl_requires_pdp = true
+    assign initial_button = 'choose'
+    assign render_add = false
+    assign render_choose = true
+  endif
 %}
 
 {% render 'fly-to-cart-styles' %}
@@ -85,7 +99,7 @@
   data-quick-add-button="{{ initial_button }}"
   data-product-options-count="{{ product.options.size }}"
   data-product-variants-count="{{ product.variants_count }}"
-  data-uses-selling-plans="{{ uses_selling_plans }}"
+  data-uses-selling-plans="{% if uses_selling_plans or hl_requires_pdp %}true{% else %}false{% endif %}"
   data-renders-both-buttons="{% if render_add and render_choose %}true{% endif %}"
 >
   {% if render_add %}
