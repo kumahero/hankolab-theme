@@ -212,7 +212,7 @@
             "button_1_label": "実印を見る",
             "button_1_link": "shopify://collections/実印",
             "button_2_label": "3本セットを見る",
-            "button_2_link": "shopify://collections/all"
+            "button_2_link": "shopify://collections/セット"
           }
         },
         "scene_hl3": {
@@ -224,7 +224,7 @@
             "recommend": "銀行印",
             "text": "<p>新しい姓で作る銀行印。名義変更や新生活の手続きに役立つ贈り物です。</p>",
             "button_1_label": "銀行印を見る",
-            "button_1_link": "shopify://collections/all",
+            "button_1_link": "shopify://collections/銀行印",
             "button_2_label": "",
             "button_2_link": ""
           }
