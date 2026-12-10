@@ -6,6 +6,8 @@
   lang="{{ request.locale.iso_code }}"
   dir="{{ request.locale.direction | default: 'ltr' }}"
 >
+  <meta name="robots" content="noindex">
+
   <head>
     {%- if settings.favicon != blank -%}
       <link
