@@ -1,0 +1,178 @@
+{
+  "data": {
+    "type": "flow",
+    "attributes": {
+      "name": "HL_01_カゴ落ちフォロー",
+      "definition": {
+        "triggers": [
+          {
+            "type": "metric",
+            "id": "<METRIC:Started Checkout>",
+            "trigger_filter": null
+          }
+        ],
+        "profile_filter": {
+          "condition_groups": [
+            {
+              "conditions": [
+                {
+                  "type": "profile-metric",
+                  "metric_id": "<METRIC:Placed Order>",
+                  "measurement": "count",
+                  "measurement_filter": {
+                    "type": "numeric",
+                    "operator": "equals",
+                    "value": 0
+                  },
+                  "timeframe_filter": {
+                    "type": "date",
+                    "operator": "flow-start"
+                  }
+                }
+              ]
+            },
+            {
+              "conditions": [
+                {
+                  "type": "profile-marketing-consent",
+                  "consent": {
+                    "channel": "email",
+                    "can_receive_marketing": true,
+                    "consent_status": {
+                      "subscription": "any"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reentry_criteria": {
+          "duration": 7,
+          "unit": "day"
+        },
+        "actions": [
+          {
+            "temporary_id": "a6",
+            "type": "time-delay",
+            "links": {
+              "next": "a5"
+            },
+            "data": {
+              "unit": "hours",
+              "value": 1
+            }
+          },
+          {
+            "temporary_id": "a5",
+            "type": "send-email",
+            "links": {
+              "next": "a4"
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 1: カゴ落ちリマインド＋選び方ガイド",
+                "subject_line": "彫刻内容は、そのままお預かりしています",
+                "preview_text": "書体・サイズ・運気で迷ったら、選び方の目安をご覧ください",
+                "template_id": "<TEMPLATE:HL_01_abandoned_checkout_1>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a4",
+            "type": "time-delay",
+            "links": {
+              "next": "a3"
+            },
+            "data": {
+              "unit": "hours",
+              "value": 23
+            }
+          },
+          {
+            "temporary_id": "a3",
+            "type": "trigger-split",
+            "links": {
+              "next_if_true": "a1",
+              "next_if_false": "a2"
+            },
+            "data": {
+              "trigger_id": "<METRIC:Started Checkout>",
+              "trigger_type": "metric",
+              "trigger_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "metric-property",
+                        "metric_id": "<METRIC:Started Checkout>",
+                        "field": "$value",
+                        "filter": {
+                          "type": "numeric",
+                          "operator": "greater-than-or-equal",
+                          "value": 10000
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a1",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 2A: 無料印影プレビュー＋欠け保証（10,000円以上）",
+                "subject_line": "実印は、彫る前に印影をご確認いただけます",
+                "preview_text": "仕上がりを見てから彫刻。欠けても10年間は無料で彫り直します",
+                "template_id": "<TEMPLATE:HL_02_abandoned_checkout_2_high_value>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a2",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 2B: 職人の手仕上げ＋人気ランキング（10,000円未満）",
+                "subject_line": "一本ずつ、職人が手で仕上げています",
+                "preview_text": "銀行印・認印で選ばれている素材と書体をご紹介します",
+                "template_id": "<TEMPLATE:HL_04_abandoned_checkout_2_standard>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          }
+        ],
+        "entry_action_id": "a6"
+      }
+    }
+  }
+}
