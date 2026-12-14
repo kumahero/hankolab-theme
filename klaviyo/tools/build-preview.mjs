@@ -75,6 +75,45 @@ const samples = {
       },
     },
   },
+  '04_abandoned_checkout_2_standard.html': {
+    note: 'Checkout Started（Trigger Split の No 側：$value 10,000円未満）',
+    event: {
+      $value: 8250,
+      extra: {
+        responsive_checkout_url: checkoutUrl,
+        line_items: [
+          { product: { title: '個人用 銀行印', images: [{ src: dummyImage('Ginkouin') }] }, variant_title: '本柘 / 12.0mm', quantity: 1, line_price: 6600 },
+          { product: { title: '高級練り朱肉', images: [{ src: dummyImage('Shuniku') }] }, variant_title: '', quantity: 1, line_price: 1650 },
+        ],
+      },
+    },
+  },
+  '05_post_purchase_production_schedule.html': {
+    note: 'Placed Order（注文から3日後）',
+    event: {
+      $value: 18700,
+      extra: {
+        name: '#1031',
+        order_status_url: 'https://hankolab.myshopify.com/account',
+        line_items: [
+          { product: { title: '個人用 実印', images: [] }, variant_title: '黒水牛 / 15.0mm', quantity: 1, line_price: 15400 },
+          { product: { title: '印鑑ケース', images: [] }, variant_title: '本革 / 15.0mm', quantity: 1, line_price: 3300 },
+        ],
+      },
+    },
+  },
+  '06_lifecycle_jitsuin.html': {
+    note: 'Placed Order（注文から180日後・自分用・実印なし → Email 3B）',
+    event: { $value: 6600, extra: { name: '#0874', line_items: [] } },
+  },
+  '07_lifecycle_business_seal.html': {
+    note: 'Placed Order（注文から180日後・自分用・実印あり → Email 3A）',
+    event: { $value: 15400, extra: { name: '#0861', line_items: [] } },
+  },
+  '08_lifecycle_gift.html': {
+    note: 'Placed Order（注文から180日後・ギフト包装あり → Email 3G）',
+    event: { $value: 9900, extra: { name: '#0869', line_items: [] } },
+  },
 };
 
 // ---------------------------------------------------------------
