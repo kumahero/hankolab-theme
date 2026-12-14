@@ -9,6 +9,8 @@
 | [`emails/`](emails/) | Klaviyo のカスタム HTML エディタに貼り付ける本番用メール 8種（2つの Flow のすべてのメール） |
 | [`preview/index.html`](preview/index.html) | サンプルのデータを流し込んだプレビュー（ブラウザで直接開ける。スマホ 375px と PC を並べて表示） |
 | [`tools/build-preview.mjs`](tools/build-preview.mjs) | プレビューを作るスクリプト（依存パッケージなし） |
+| [`tools/setup-flows.mjs`](tools/setup-flows.mjs) | Klaviyo の API で、テンプレート8つと Flow 2つを **下書きで自動作成** するスクリプト（依存パッケージなし） |
+| [`flows/`](flows/) | 上のスクリプトが Klaviyo に送る Flow の定義（JSON）。確認モードで自動生成 |
 | [`../.claude/skills/klaviyo-html-email/`](../.claude/skills/klaviyo-html-email/SKILL.md) | AI 用スキル: Klaviyo の HTML メールのコーディング規約 |
 | [`../.claude/skills/klaviyo-flow-architect/`](../.claude/skills/klaviyo-flow-architect/SKILL.md) | AI 用スキル: 印章専門店向けの Flow 設計ルール |
 
@@ -25,8 +27,11 @@ klaviyo/
 │   ├── 06_lifecycle_jitsuin.html                   180日後（実印の提案）
 │   ├── 07_lifecycle_business_seal.html             180日後（法人印の提案）
 │   └── 08_lifecycle_gift.html                      180日後（贈り物の提案）
+├── flows/                     Klaviyo に送る Flow の定義（自動生成）
 ├── preview/                   ブラウザ確認用（自動生成）
-└── tools/build-preview.mjs    プレビューの生成スクリプト
+└── tools/
+    ├── build-preview.mjs      プレビューの生成スクリプト
+    └── setup-flows.mjs        Flow の自動作成スクリプト
 ```
 
 プレビューの作り直し:
@@ -109,6 +114,7 @@ Placed Order（印鑑を含む注文）─[3日]→ ① 制作スケジュール
 
 - **ルールの根拠をテーマから取る**: スキルの色・フォント・価格・送料・商品名は、推測ではなくテーマのファイル（`settings_data.json`・`hl-*.liquid`・商品 CSV）から読み取って書いた。テーマを変えたら、スキルの表を直せば以後のメールに反映される。
 - **確認の仕組みもスキルに入れる**: Klaviyo の変数はブラウザでは動かないため、サンプルのデータを流し込む小さなスクリプト（`tools/build-preview.mjs`）を作り、スキルの「確認」の手順に組み込んだ。スクリプトは **このテンプレートで使ってよいタグ・フィルター以外はエラーにする** ので、本番の Klaviyo で動かない書き方に早く気づける。
+- **Flow の設定も自動化する**: 設計書のとおりに管理画面で分岐を組むと、Flow 2 だけで 21 個の部品を手で置くことになり、条件の入れ間違いが起きやすい。そこで Klaviyo の Flows API で、設計書と同じ Flow を **下書きで** 作るスクリプト（`tools/setup-flows.mjs`）を用意した。メールの件名・プレヘッダーは HTML から読むので、設計書・HTML・Klaviyo の設定が食い違わない。送る内容は Klaviyo の公開している API 定義（OpenAPI）と照合して確かめた。
 - **既存のスキルとつなげる**: 文字サイズ・タップ領域・行間の基準は、テーマ用の `mobile-first-cro` スキルと同じ値にした。サイトとメールで「スマホで読みやすい」の基準が揃う。
 
 ## 4. 期待される CVR・LTV 向上効果
@@ -132,9 +138,33 @@ Placed Order（印鑑を含む注文）─[3日]→ ① 制作スケジュール
 
 1. Klaviyo の Shopify 連携を設定する（Onsite Tracking・顧客と注文の同期をオン）。
 2. ストアで「無料印影プレビュー」「欠け保証」の運用ルールを決め、商品ページ・よくある質問に載せる（[設計書の §0](flow-architecture.md#0-共通の前提)）。
-3. `emails/*.html` を Klaviyo の「Templates ＞ Create Template ＞ HTML」に貼り付ける。`<!-- 差し替え: … -->` の画像（商品画像・印影の見本・職人の写真・お祝いのイラスト）と、カゴ落ち2通目（1万円未満）の人気ランキング（今は仮の内容）を、実際のものに置き換える。
-4. [`flow-architecture.md`](flow-architecture.md) の表のとおりに Flow を作り、「Preview & Test」で実際のプロフィール・イベントを選んで表示を確認する。
-5. テスト送信で Gmail・iOS メール・Outlook の表示を確認してから、Flow を「Live」にする。
+3. `emails/*.html` の `<!-- 差し替え: … -->` の画像（商品画像・印影の見本・職人の写真・お祝いのイラスト）と、カゴ落ち2通目（1万円未満）の人気ランキング（今は仮の内容）を、実際のものに置き換える。
+4. テンプレートと Flow を作る（下の「自動で作る」。手で作る場合は、`emails/*.html` を「Templates ＞ Create Template ＞ HTML」に貼り付け、[`flow-architecture.md`](flow-architecture.md) の表のとおりに Flow を組む）。
+5. 「Preview & Test」で実際のプロフィール・イベントを選んで表示を確認し、テスト送信で Gmail・iOS メール・Outlook の表示を確かめる。
+6. メールごとに「Live」にしてから、Flow を「Live」にする。
+
+### 自動で作る（`tools/setup-flows.mjs`）
+
+Klaviyo の Settings ＞ API Keys で **Private API Key** を作る（スコープ: `Flows`・`Templates` は Full Access、`Metrics` は Read Access）。キーはファイルに書かず、ターミナルで一時的に設定する。
+
+```powershell
+# 1. 確認だけ（Klaviyo には送らない）。送る内容が klaviyo/flows/*.json に書き出される
+node klaviyo/tools/setup-flows.mjs
+
+# 2. 作成する（PowerShell の例）
+$env:KLAVIYO_PRIVATE_API_KEY = "pk_..."
+$env:KLAVIYO_FROM_EMAIL = "info@example.com"   # 差出人（省略するとアカウントの既定値）
+$env:KLAVIYO_REPLY_TO = "info@example.com"     # 返信先（省略するとアカウントの既定値）
+node klaviyo/tools/setup-flows.mjs --apply
+```
+
+| 動き | 内容 |
+|---|---|
+| 作るもの | テンプレート8つ（名前は `HL_01_abandoned_checkout_1` など）と Flow 2つ。**Flow もメールも下書き**なので、実行しただけでは1通も送られない |
+| 2回目以降 | 同じ名前のテンプレートはそのまま使い、同じ名前の Flow があれば作らない（重複しない）。HTML を直したときは、Klaviyo 上のテンプレートを手で更新するか、削除してから実行する |
+| メトリクス | Shopify 連携の `Started Checkout`・`Placed Order`・`Fulfilled Order` を名前で探す。連携直後でイベントが1件も届いていないと見つからないので、テスト注文を1件入れてから実行する |
+| 回数の制限 | Klaviyo の Flow の作成は 1日100回まで。作り直しを繰り返すときは注意 |
+| うまくいかないとき | Klaviyo の返したエラーの内容（どの項目か）を表示して止まる。管理画面で同じ部分を手で作り、`node klaviyo/tools/setup-flows.mjs --export <Flow ID>` で定義を表示すると、正しい書き方を確認できる |
 
 ## 今後の作成予定
 

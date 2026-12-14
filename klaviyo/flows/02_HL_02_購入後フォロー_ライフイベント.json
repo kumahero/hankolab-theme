@@ -1,0 +1,602 @@
+{
+  "data": {
+    "type": "flow",
+    "attributes": {
+      "name": "HL_02_購入後フォロー_ライフイベント",
+      "definition": {
+        "triggers": [
+          {
+            "type": "metric",
+            "id": "<METRIC:Placed Order>",
+            "trigger_filter": {
+              "condition_groups": [
+                {
+                  "conditions": [
+                    {
+                      "type": "metric-property",
+                      "metric_id": "<METRIC:Placed Order>",
+                      "field": "Items",
+                      "filter": {
+                        "type": "list",
+                        "operator": "contains",
+                        "value": "個人用 実印"
+                      }
+                    },
+                    {
+                      "type": "metric-property",
+                      "metric_id": "<METRIC:Placed Order>",
+                      "field": "Items",
+                      "filter": {
+                        "type": "list",
+                        "operator": "contains",
+                        "value": "個人用 銀行印"
+                      }
+                    },
+                    {
+                      "type": "metric-property",
+                      "metric_id": "<METRIC:Placed Order>",
+                      "field": "Items",
+                      "filter": {
+                        "type": "list",
+                        "operator": "contains",
+                        "value": "個人用 認印"
+                      }
+                    },
+                    {
+                      "type": "metric-property",
+                      "metric_id": "<METRIC:Placed Order>",
+                      "field": "Items",
+                      "filter": {
+                        "type": "list",
+                        "operator": "contains",
+                        "value": "個人用 印鑑3本セット"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "profile_filter": {
+          "condition_groups": [
+            {
+              "conditions": [
+                {
+                  "type": "profile-marketing-consent",
+                  "consent": {
+                    "channel": "email",
+                    "can_receive_marketing": true,
+                    "consent_status": {
+                      "subscription": "any"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reentry_criteria": {
+          "duration": 0,
+          "unit": "alltime"
+        },
+        "actions": [
+          {
+            "temporary_id": "a21",
+            "type": "time-delay",
+            "links": {
+              "next": "a20"
+            },
+            "data": {
+              "unit": "days",
+              "value": 3,
+              "delay_until_time": "10:00",
+              "timezone": "Asia/Tokyo"
+            }
+          },
+          {
+            "temporary_id": "a20",
+            "type": "send-email",
+            "links": {
+              "next": "a19"
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 1: 注文御礼＋制作スケジュール",
+                "subject_line": "ただいま、職人がお作りしています",
+                "preview_text": "お届けまでの流れと、発送の目安をご案内します",
+                "template_id": "<TEMPLATE:HL_05_post_purchase_production_schedule>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": false,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a19",
+            "type": "time-delay",
+            "links": {
+              "next": "a18"
+            },
+            "data": {
+              "unit": "days",
+              "value": 11,
+              "delay_until_time": "10:00",
+              "timezone": "Asia/Tokyo"
+            }
+          },
+          {
+            "temporary_id": "a18",
+            "type": "conditional-split",
+            "links": {
+              "next_if_true": "a8",
+              "next_if_false": "a17"
+            },
+            "data": {
+              "profile_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "profile-metric",
+                        "metric_id": "<METRIC:Fulfilled Order>",
+                        "measurement": "count",
+                        "measurement_filter": {
+                          "type": "numeric",
+                          "operator": "greater-than-or-equal",
+                          "value": 1
+                        },
+                        "timeframe_filter": {
+                          "type": "date",
+                          "operator": "flow-start"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a8",
+            "type": "send-email",
+            "links": {
+              "next": "a7"
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 2: 押し方・お手入れ＋ケース・朱肉",
+                "subject_line": "印鑑が届いたら、はじめにお読みください",
+                "preview_text": "きれいに押す4つのコツと、長持ちさせるお手入れ",
+                "template_id": "<TEMPLATE:HL_03_post_purchase_care_and_crosssell>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a7",
+            "type": "time-delay",
+            "links": {
+              "next": "a6"
+            },
+            "data": {
+              "unit": "days",
+              "value": 166,
+              "delay_until_time": "10:00",
+              "timezone": "Asia/Tokyo"
+            }
+          },
+          {
+            "temporary_id": "a6",
+            "type": "conditional-split",
+            "links": {
+              "next_if_true": "a5",
+              "next_if_false": null
+            },
+            "data": {
+              "profile_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "profile-metric",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "measurement": "count",
+                        "measurement_filter": {
+                          "type": "numeric",
+                          "operator": "equals",
+                          "value": 0
+                        },
+                        "timeframe_filter": {
+                          "type": "date",
+                          "operator": "in-the-last",
+                          "unit": "day",
+                          "quantity": 30
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a5",
+            "type": "trigger-split",
+            "links": {
+              "next_if_true": "a1",
+              "next_if_false": "a4"
+            },
+            "data": {
+              "trigger_id": "<METRIC:Placed Order>",
+              "trigger_type": "metric",
+              "trigger_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "metric-property",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "field": "Items",
+                        "filter": {
+                          "type": "list",
+                          "operator": "contains",
+                          "value": "ギフト包装・熨斗"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a1",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3G: 次のお祝いの贈り物",
+                "subject_line": "次のお祝いにも、名前を贈る",
+                "preview_text": "出産・就職・結婚に。ギフト包装と熨斗は無料で承ります",
+                "template_id": "<TEMPLATE:HL_08_lifecycle_gift>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a4",
+            "type": "conditional-split",
+            "links": {
+              "next_if_true": "a2",
+              "next_if_false": "a3"
+            },
+            "data": {
+              "profile_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "profile-metric",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "measurement": "count",
+                        "measurement_filter": {
+                          "type": "numeric",
+                          "operator": "greater-than-or-equal",
+                          "value": 1
+                        },
+                        "timeframe_filter": {
+                          "type": "date",
+                          "operator": "alltime"
+                        },
+                        "metric_filters": [
+                          {
+                            "property": "Items",
+                            "filter": {
+                              "type": "list",
+                              "operator": "contains-any",
+                              "value": [
+                                "個人用 実印",
+                                "個人用 印鑑3本セット"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a2",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3A: 法人印・銀行印",
+                "subject_line": "事業を始めるときの、法人印・銀行印",
+                "preview_text": "会社設立で必要になる3本と、個人の印鑑と分ける理由",
+                "template_id": "<TEMPLATE:HL_07_lifecycle_business_seal>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a3",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3B: 実印",
+                "subject_line": "就職・結婚・新生活に、実印をひとつ",
+                "preview_text": "住宅ローンや車の購入で、実印が必要になる前に",
+                "template_id": "<TEMPLATE:HL_06_lifecycle_jitsuin>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a17",
+            "type": "time-delay",
+            "links": {
+              "next": "a16"
+            },
+            "data": {
+              "unit": "days",
+              "value": 7,
+              "delay_until_time": "10:00",
+              "timezone": "Asia/Tokyo"
+            }
+          },
+          {
+            "temporary_id": "a16",
+            "type": "send-email",
+            "links": {
+              "next": "a15"
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 2: 押し方・お手入れ＋ケース・朱肉（未発送→7日後）",
+                "subject_line": "印鑑が届いたら、はじめにお読みください",
+                "preview_text": "きれいに押す4つのコツと、長持ちさせるお手入れ",
+                "template_id": "<TEMPLATE:HL_03_post_purchase_care_and_crosssell>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a15",
+            "type": "time-delay",
+            "links": {
+              "next": "a14"
+            },
+            "data": {
+              "unit": "days",
+              "value": 166,
+              "delay_until_time": "10:00",
+              "timezone": "Asia/Tokyo"
+            }
+          },
+          {
+            "temporary_id": "a14",
+            "type": "conditional-split",
+            "links": {
+              "next_if_true": "a13",
+              "next_if_false": null
+            },
+            "data": {
+              "profile_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "profile-metric",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "measurement": "count",
+                        "measurement_filter": {
+                          "type": "numeric",
+                          "operator": "equals",
+                          "value": 0
+                        },
+                        "timeframe_filter": {
+                          "type": "date",
+                          "operator": "in-the-last",
+                          "unit": "day",
+                          "quantity": 30
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a13",
+            "type": "trigger-split",
+            "links": {
+              "next_if_true": "a9",
+              "next_if_false": "a12"
+            },
+            "data": {
+              "trigger_id": "<METRIC:Placed Order>",
+              "trigger_type": "metric",
+              "trigger_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "metric-property",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "field": "Items",
+                        "filter": {
+                          "type": "list",
+                          "operator": "contains",
+                          "value": "ギフト包装・熨斗"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a9",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3G: 次のお祝いの贈り物（未発送→7日後）",
+                "subject_line": "次のお祝いにも、名前を贈る",
+                "preview_text": "出産・就職・結婚に。ギフト包装と熨斗は無料で承ります",
+                "template_id": "<TEMPLATE:HL_08_lifecycle_gift>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a12",
+            "type": "conditional-split",
+            "links": {
+              "next_if_true": "a10",
+              "next_if_false": "a11"
+            },
+            "data": {
+              "profile_filter": {
+                "condition_groups": [
+                  {
+                    "conditions": [
+                      {
+                        "type": "profile-metric",
+                        "metric_id": "<METRIC:Placed Order>",
+                        "measurement": "count",
+                        "measurement_filter": {
+                          "type": "numeric",
+                          "operator": "greater-than-or-equal",
+                          "value": 1
+                        },
+                        "timeframe_filter": {
+                          "type": "date",
+                          "operator": "alltime"
+                        },
+                        "metric_filters": [
+                          {
+                            "property": "Items",
+                            "filter": {
+                              "type": "list",
+                              "operator": "contains-any",
+                              "value": [
+                                "個人用 実印",
+                                "個人用 印鑑3本セット"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "temporary_id": "a10",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3A: 法人印・銀行印（未発送→7日後）",
+                "subject_line": "事業を始めるときの、法人印・銀行印",
+                "preview_text": "会社設立で必要になる3本と、個人の印鑑と分ける理由",
+                "template_id": "<TEMPLATE:HL_07_lifecycle_business_seal>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          },
+          {
+            "temporary_id": "a11",
+            "type": "send-email",
+            "links": {
+              "next": null
+            },
+            "data": {
+              "status": "draft",
+              "message": {
+                "name": "Email 3B: 実印（未発送→7日後）",
+                "subject_line": "就職・結婚・新生活に、実印をひとつ",
+                "preview_text": "住宅ローンや車の購入で、実印が必要になる前に",
+                "template_id": "<TEMPLATE:HL_06_lifecycle_jitsuin>",
+                "from_email": null,
+                "from_label": "HANKOLAB 印鑑専門店",
+                "reply_to_email": null,
+                "smart_sending_enabled": true,
+                "transactional": false,
+                "add_tracking_params": true
+              }
+            }
+          }
+        ],
+        "entry_action_id": "a21"
+      }
+    }
+  }
+}
