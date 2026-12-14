@@ -1,0 +1,394 @@
+{%- doc -%}
+  hankolab: カートの「お届け希望日・時間帯」の指定欄（docs/plan.md 決定事項45）
+  - 値は cart.attributes の「配送希望日」「配送希望時間帯」に保存し、注文管理画面の「追加の詳細」に引き継ぐ
+    （規約: .claude/skills/shopify-cart-attributes/SKILL.md）
+  - 選んだ瞬間に /cart/update.js へ保存する（assets/hl-delivery-datetime.js）。
+    あわせて hidden の欄（form="cart-form"）でも、購入手続きボタンを押したときに送る
+  - 初期表示は cart.attributes から復元する。入力欄には data-skip-node-update を付け、
+    数量変更などでカートが描き直されても（assets/morph.js）選んだ値が戻らないようにする
+  - 設定はテーマ設定の「お届け日時の指定（hankolab）」（config/settings_schema.json）
+  カートの購入手続きボタンの上（snippets/cart-summary.liquid。カートページとドロワー共通）から呼ぶ。
+  ドロワーでは開閉式（<details>）にして、購入手続きボタンを押し下げすぎないようにする。
+
+  @param {string} [section_id] - 呼び出し元のセクションの ID。'cart-drawer-section' ならドロワー用の表示にする
+
+  @example
+  {% render 'hl-delivery-datetime-picker', section_id: section_id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign in_drawer = false
+  if section_id == 'cart-drawer-section'
+    assign in_drawer = true
+  endif
+
+  assign show = settings.hl_delivery_enabled
+  if in_drawer and settings.hl_delivery_show_in_drawer == false
+    assign show = false
+  endif
+  if cart.item_count == 0
+    assign show = false
+  endif
+-%}
+
+{%- if show -%}
+  {%- liquid
+    assign sid = section_id | default: 'cart'
+    assign uid = 'hl-delivery-' | append: sid | handleize
+
+    assign saved_date_label = cart.attributes['配送希望日'] | default: '' | strip
+    assign saved_date = saved_date_label | slice: 0, 10
+    assign saved_time = cart.attributes['配送希望時間帯'] | default: '' | strip
+
+    comment
+      休業日の曜日（0 = 日曜 … 6 = 土曜。JS の Date#getUTCDay と同じ番号）
+    endcomment
+    assign closed_weekdays = ''
+    if settings.hl_delivery_closed_sun
+      assign closed_weekdays = closed_weekdays | append: '0,'
+    endif
+    if settings.hl_delivery_closed_mon
+      assign closed_weekdays = closed_weekdays | append: '1,'
+    endif
+    if settings.hl_delivery_closed_tue
+      assign closed_weekdays = closed_weekdays | append: '2,'
+    endif
+    if settings.hl_delivery_closed_wed
+      assign closed_weekdays = closed_weekdays | append: '3,'
+    endif
+    if settings.hl_delivery_closed_thu
+      assign closed_weekdays = closed_weekdays | append: '4,'
+    endif
+    if settings.hl_delivery_closed_fri
+      assign closed_weekdays = closed_weekdays | append: '5,'
+    endif
+    if settings.hl_delivery_closed_sat
+      assign closed_weekdays = closed_weekdays | append: '6,'
+    endif
+
+    assign slot_lines = settings.hl_delivery_timeslots | newline_to_br | split: '<br />'
+    assign saved_time_listed = false
+    for line in slot_lines
+      assign slot = line | strip
+      if slot != blank and slot == saved_time
+        assign saved_time_listed = true
+      endif
+    endfor
+
+    assign heading = settings.hl_delivery_heading | default: 'お届け日時の指定'
+
+    if saved_date == blank
+      assign summary_date = '最短でお届け'
+    else
+      assign summary_date = saved_date_label
+    endif
+    assign summary_time = saved_time | default: '時間帯の指定なし'
+  -%}
+
+  {%- capture fields -%}
+    <fieldset class="hl-delivery__group">
+      <legend class="hl-delivery__label">お届け希望日</legend>
+      <div class="hl-delivery__modes">
+        <label class="hl-delivery__mode">
+          <input
+            type="radio"
+            name="{{ uid }}-mode"
+            value="asap"
+            data-hl-delivery-mode
+            data-skip-node-update
+            {% if saved_date == blank %}checked{% endif %}
+          >
+          <span>最短でお届け</span>
+        </label>
+        <label class="hl-delivery__mode">
+          <input
+            type="radio"
+            name="{{ uid }}-mode"
+            value="date"
+            data-hl-delivery-mode
+            data-skip-node-update
+            {% if saved_date != blank %}checked{% endif %}
+          >
+          <span>日付を指定する</span>
+        </label>
+      </div>
+
+      <div class="hl-delivery__date" data-hl-delivery-date-field {% if saved_date == blank %}hidden{% endif %}>
+        <label class="visually-hidden" for="{{ uid }}-date">お届け希望日を選ぶ</label>
+        <input
+          type="date"
+          id="{{ uid }}-date"
+          value="{{ saved_date | escape }}"
+          data-hl-delivery-date
+          data-skip-node-update
+          aria-describedby="{{ uid }}-date-hint {{ uid }}-date-error"
+        >
+        <p class="hl-delivery__hint" id="{{ uid }}-date-hint" data-hl-delivery-hint></p>
+      </div>
+      <p class="hl-delivery__error" id="{{ uid }}-date-error" data-hl-delivery-error hidden></p>
+    </fieldset>
+
+    <div class="hl-delivery__group">
+      <label class="hl-delivery__label" for="{{ uid }}-time">お届け希望時間帯</label>
+      <select id="{{ uid }}-time" data-hl-delivery-time data-skip-node-update>
+        <option value="" {% if saved_time == blank %}selected{% endif %}>指定なし</option>
+        {%- if saved_time != blank and saved_time_listed == false -%}
+          {%- comment -%} 設定で選択肢を変えた後も、前に選んだ値を消さない {%- endcomment -%}
+          <option value="{{ saved_time | escape }}" selected>{{ saved_time | escape }}</option>
+        {%- endif -%}
+        {%- for line in slot_lines -%}
+          {%- assign slot = line | strip -%}
+          {%- if slot != blank -%}
+            <option value="{{ slot | escape }}" {% if slot == saved_time %}selected{% endif %}>{{ slot | escape }}</option>
+          {%- endif -%}
+        {%- endfor -%}
+      </select>
+    </div>
+
+    {%- if settings.hl_delivery_note != blank -%}
+      <div class="hl-delivery__note rte">{{ settings.hl_delivery_note }}</div>
+    {%- endif -%}
+
+    <p class="hl-delivery__status" data-hl-delivery-status aria-live="polite"></p>
+
+    {%- comment -%} 購入手続きボタン（form="cart-form"）を押したときに一緒に送る。値は JS が保存した形に揃える {%- endcomment -%}
+    <input type="hidden" form="cart-form" name="attributes[配送希望日]" value="{{ saved_date_label | escape }}" data-hl-delivery-out="date" data-skip-node-update>
+    <input type="hidden" form="cart-form" name="attributes[配送希望時間帯]" value="{{ saved_time | escape }}" data-hl-delivery-out="time" data-skip-node-update>
+  {%- endcapture -%}
+
+  <hl-delivery-datetime
+    class="hl-delivery{% if in_drawer %} hl-delivery--drawer{% endif %}"
+    data-lead-days="{{ settings.hl_delivery_lead_days | default: 4 }}"
+    data-max-days="{{ settings.hl_delivery_max_days | default: 30 }}"
+    data-closed-weekdays="{{ closed_weekdays }}"
+    data-closed-dates="{{ settings.hl_delivery_closed_dates | escape }}"
+  >
+    {%- if in_drawer -%}
+      <details class="hl-delivery__details" data-hl-delivery-details data-skip-node-update>
+        <summary class="hl-delivery__summary">
+          <span class="hl-delivery__heading">{{ heading | escape }}</span>
+          <span class="hl-delivery__current" data-hl-delivery-summary>
+            {{- summary_date | escape }}・{{ summary_time | escape -}}
+          </span>
+          <svg class="hl-delivery__chevron" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <div class="hl-delivery__body">{{ fields }}</div>
+      </details>
+    {%- else -%}
+      <h2 class="hl-delivery__heading">{{ heading | escape }}</h2>
+      <div class="hl-delivery__body">{{ fields }}</div>
+    {%- endif -%}
+  </hl-delivery-datetime>
+{%- endif -%}
+
+{% stylesheet %}
+  /*
+    hankolab: お届け日時の指定欄（モバイルファースト: 375px 基準）
+    - 色・枠線・角丸は熨斗の入力欄（snippets/hl-gift-fields.liquid の .hl-addon）と同じ。朱はラベル・選択中・エラーだけに使う
+    - 押しやすさ: 切り替えボタン・入力欄は高さ 48px、文字 16px（iOS で拡大されない）
+  */
+  .hl-delivery {
+    --hl-accent: #b7282e;
+    --hl-line: rgb(var(--color-foreground-rgb) / 0.15);
+    --hl-muted: rgb(var(--color-foreground-rgb) / 0.7);
+
+    display: block;
+    padding-block: 16px;
+    border-block: 1px solid var(--hl-line);
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: start;
+  }
+
+  .hl-delivery [hidden] {
+    display: none;
+  }
+
+  .hl-delivery__heading {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .hl-delivery__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hl-delivery__group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .hl-delivery__label {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* 「最短でお届け」「日付を指定する」: 2つを同じ幅で並べる */
+  .hl-delivery__modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hl-delivery__mode {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .hl-delivery__mode input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hl-delivery__mode span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 6px 8px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .hl-delivery__mode input:checked + span {
+    border-color: var(--hl-accent);
+    box-shadow: inset 0 0 0 1px var(--hl-accent);
+    color: var(--hl-accent);
+    font-weight: 700;
+  }
+
+  .hl-delivery__mode input:focus-visible + span {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+
+  .hl-delivery__date {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hl-delivery input[type='date'],
+  .hl-delivery select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.35);
+    border-radius: 6px;
+    background: var(--color-input-background, #fff);
+    color: var(--color-input-text, inherit);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  /* iOS Safari は日付欄の文字を中央に寄せるため、左に揃える */
+  .hl-delivery input[type='date']::-webkit-date-and-time-value {
+    text-align: start;
+  }
+
+  .hl-delivery input[aria-invalid='true'] {
+    border-color: var(--hl-accent);
+    box-shadow: inset 0 0 0 1px var(--hl-accent);
+  }
+
+  .hl-delivery__hint,
+  .hl-delivery__status {
+    margin: 0;
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hl-delivery__status:empty {
+    display: none;
+  }
+
+  .hl-delivery__error {
+    margin: 0;
+    color: var(--hl-accent);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .hl-delivery__note {
+    color: var(--hl-muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .hl-delivery__note p {
+    margin: 0;
+  }
+
+  /* ドロワー: 開閉式。閉じているときは「見出し・今の指定」の1行だけ */
+  .hl-delivery--drawer {
+    padding-block: 0;
+  }
+
+  .hl-delivery__summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .hl-delivery__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hl-delivery__summary .hl-delivery__heading {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .hl-delivery__current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--hl-muted);
+    font-size: 13px;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hl-delivery__chevron {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .hl-delivery__details[open] .hl-delivery__chevron {
+    transform: rotate(180deg);
+  }
+
+  .hl-delivery__details .hl-delivery__body {
+    padding-block: 4px 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hl-delivery__chevron {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
