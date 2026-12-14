@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  HANKOLAB / Klaviyo HTML テンプレート
+  Flow   : HL_02_購入後フォロー_ライフイベント ＞ Email 3B（注文から 180日後・自分用・実印をまだ持っていない人）
+  件名   : 就職・結婚・新生活に、実印をひとつ
+  プレヘッダー: 住宅ローンや車の購入で、実印が必要になる前に
+  使う変数:
+    first_name / person.last_name / person.first_name（宛名）
+    （商品名は出さない。前回の注文の1行目がケース・朱肉のこともあるため）
+    organization.name / organization.full_address（フッター）
+  リンク : 実印 /products/kojin-jitsuin、3本セット /products/kojin-3hon-set（docs/products-import.md と同じハンドル）
+  規約   : .claude/skills/klaviyo-html-email/SKILL.md
+-->
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>就職・結婚・新生活に、実印をひとつ</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td,th,p,a,span{font-family:'Meiryo',sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
+    u + #body a{color:inherit;text-decoration:none;}
+    @media only screen and (max-width:620px){
+      .hl-container{width:100% !important;}
+      .hl-px{padding-left:20px !important;padding-right:20px !important;}
+      .hl-stack{display:block !important;width:100% !important;box-sizing:border-box !important;}
+      .hl-stack-gap{padding-top:12px !important;}
+      .hl-h1{font-size:22px !important;}
+      .hl-hide-sp{display:none !important;}
+      .hl-btn{width:100% !important;}
+    }
+  </style>
+</head>
+<body id="body" style="margin:0;padding:0;background-color:#F5EFE4;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- プレヘッダー -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5EFE4;">
+    住宅ローンや車の購入で、実印が必要になる前に&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE4;">
+    <tr>
+      <td align="center" style="padding:16px 8px 40px;">
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" class="hl-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+          <!-- ブラウザで表示 -->
+          <tr>
+            <td align="right" style="padding:0 4px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.5;color:#666666;">
+              {% web_view 'ブラウザで表示' %}
+            </td>
+          </tr>
+
+          <!-- ヘッダー（ロゴ） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px 4px 0 0;padding:24px 20px;border-bottom:1px solid #DFDFDF;">
+              <a href="https://hankolab.myshopify.com/" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:18px;line-height:32px;font-weight:bold;color:#FFFFFF;">印</td>
+                    <td style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:20px;line-height:1;font-weight:bold;letter-spacing:0.12em;color:#000000;">HANKOLAB</td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- メイン -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:bold;letter-spacing:0.08em;color:#B7282E;">人生の節目に</p>
+              <h1 class="hl-h1" style="margin:0 0 20px;font-size:26px;line-height:1.4;font-weight:bold;color:#000000;">就職・結婚・新生活に、<br>実印をひとつ</h1>
+              <p style="margin:0;font-size:16px;line-height:1.8;">
+                {% if person.last_name %}{{ person.last_name }} {{ first_name|default:'' }} 様{% else %}{{ first_name|default:'お客様' }}{% if person.first_name %} 様{% endif %}{% endif %}
+              </p>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.8;">
+                以前は HANKOLAB で印鑑をお選びいただき、ありがとうございました。お使いの印鑑の調子はいかがでしょうか。<br>
+                生活が変わる時期には、役所に登録する <strong style="color:#000000;">実印</strong> が必要になる場面が増えます。いざというときに慌てないよう、早めのご準備をおすすめしています。
+              </p>
+            </td>
+          </tr>
+
+          <!-- 実印が必要になる場面 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">LIFE EVENTS</p>
+              <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">実印が必要になる、こんなとき</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="hl-stack" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">職</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">就職・独立</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">車の購入やローンの契約、賃貸の保証人になるときに。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">結</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">結婚</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">姓が変わったら、新しい姓で実印・銀行印の作り直しを。名前だけで彫ると、姓が変わっても使えます。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">住</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">新生活・住まい</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">住宅ローンや不動産の契約には、実印と印鑑登録証明書が必要です。</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 選び方 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <h2 style="margin:0 0 12px;font-size:18px;line-height:1.4;font-weight:bold;color:#000000;">お持ちの印鑑と、揃えて作れます</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">サイズ</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">お持ちの銀行印・認印より一回り大きくすると、取り違えを防げます（実印は 13.5〜18.0mm）。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">素材・書体</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">前回と同じ素材・書体で揃えたいときは、入力欄の「想い・ご要望」にその旨をお書きください。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">安心</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:15px;line-height:1.8;">彫刻の前に印影をご確認いただける <strong style="color:#000000;">無料印影プレビュー</strong> と、お届けから10年の <strong style="color:#000000;">欠け保証</strong> つきです。</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- メインのボタン -->
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 40px;border-radius:0 0 4px 4px;">
+              <table role="presentation" class="hl-btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#000000" style="border-radius:14px;">
+                    <a href="https://hankolab.myshopify.com/products/kojin-jitsuin" target="_blank" style="display:block;padding:16px 48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.2;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:14px;">実印を見る</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:15px;line-height:1.6;">
+                <a href="https://hankolab.myshopify.com/products/kojin-3hon-set" target="_blank" style="font-weight:bold;color:#000000;text-decoration:underline;">実印・銀行印・認印の3本セットを見る</a>
+              </p>
+              <p style="margin:8px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:13px;line-height:1.6;color:#666666;">ご注文確定後 7〜14営業日以内に発送／11,000円（税込）以上で送料無料</p>
+            </td>
+          </tr>
+
+          <!-- フッター -->
+          <tr>
+            <td align="center" style="padding:32px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.8;color:#666666;">
+              <p style="margin:0;">このメールは、HANKOLAB で印鑑をご購入いただいた方にお送りしています。</p>
+              <p style="margin:12px 0 0;">
+                <a href="https://hankolab.myshopify.com/policies/legal-notice" target="_blank" style="color:#666666;text-decoration:underline;">特定商取引法に基づく表記</a>&nbsp;｜&nbsp;<a href="https://hankolab.myshopify.com/policies/privacy-policy" target="_blank" style="color:#666666;text-decoration:underline;">プライバシーポリシー</a>
+              </p>
+              <p style="margin:12px 0 0;">{% unsubscribe 'メールの配信停止' %}&nbsp;｜&nbsp;{% manage_preferences 'メールの受け取り設定' %}</p>
+              <p style="margin:12px 0 0;">{{ organization.name }}<br>{{ organization.full_address }}</p>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

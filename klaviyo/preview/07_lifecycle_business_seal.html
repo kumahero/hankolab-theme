@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!--
+  HANKOLAB / Klaviyo HTML テンプレート
+  Flow   : HL_02_購入後フォロー_ライフイベント ＞ Email 3A（注文から 180日後・自分用・実印をすでに持っている人）
+  件名   : 事業を始めるときの、法人印・銀行印
+  プレヘッダー: 会社設立で必要になる3本と、個人の印鑑と分ける理由
+  使う変数:
+    first_name / person.last_name / person.first_name（宛名）
+    organization.name / organization.full_address（フッター）
+  リンク : 法人印は今のストアの商品にないため、お問い合わせ（/pages/contact）に誘導する。商品を追加したら商品ページに変更する
+  規約   : .claude/skills/klaviyo-html-email/SKILL.md
+-->
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>事業を始めるときの、法人印・銀行印</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td,th,p,a,span{font-family:'Meiryo',sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
+    u + #body a{color:inherit;text-decoration:none;}
+    @media only screen and (max-width:620px){
+      .hl-container{width:100% !important;}
+      .hl-px{padding-left:20px !important;padding-right:20px !important;}
+      .hl-stack{display:block !important;width:100% !important;box-sizing:border-box !important;}
+      .hl-stack-gap{padding-top:12px !important;}
+      .hl-h1{font-size:22px !important;}
+      .hl-hide-sp{display:none !important;}
+      .hl-btn{width:100% !important;}
+    }
+  </style>
+</head>
+<!-- プレビュー用（node klaviyo/tools/build-preview.mjs で自動生成。Klaviyo には emails/07_lifecycle_business_seal.html を貼り付ける） -->
+<body id="body" style="margin:0;padding:0;background-color:#F5EFE4;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- プレヘッダー -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5EFE4;">
+    会社設立で必要になる3本と、個人の印鑑と分ける理由&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE4;">
+    <tr>
+      <td align="center" style="padding:16px 8px 40px;">
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" class="hl-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+          <!-- ブラウザで表示 -->
+          <tr>
+            <td align="right" style="padding:0 4px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.5;color:#666666;">
+              <a href="#" style="color:inherit;text-decoration:underline;">ブラウザで表示</a>
+            </td>
+          </tr>
+
+          <!-- ヘッダー（ロゴ） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px 4px 0 0;padding:24px 20px;border-bottom:1px solid #DFDFDF;">
+              <a href="https://hankolab.myshopify.com/" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:18px;line-height:32px;font-weight:bold;color:#FFFFFF;">印</td>
+                    <td style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:20px;line-height:1;font-weight:bold;letter-spacing:0.12em;color:#000000;">HANKOLAB</td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- メイン -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:bold;letter-spacing:0.08em;color:#B7282E;">開業・会社設立をお考えの方へ</p>
+              <h1 class="hl-h1" style="margin:0 0 20px;font-size:26px;line-height:1.4;font-weight:bold;color:#000000;">事業を始めるときの、<br>法人印・銀行印</h1>
+              <p style="margin:0;font-size:16px;line-height:1.8;">
+                山田 太郎 様
+              </p>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.8;">
+                以前は HANKOLAB で実印をお選びいただき、ありがとうございました。<br>
+                独立や会社の設立、事業の拡大を考えはじめたら、<strong style="color:#000000;">会社のための印鑑</strong> もご準備ください。個人の実印と同じように、職人が一本ずつお作りします。
+              </p>
+            </td>
+          </tr>
+
+          <!-- 会社設立で必要な3本 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">FOR BUSINESS</p>
+              <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">会社設立で使う、3本の印鑑</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="hl-stack" width="33%" valign="top" align="center" style="padding:20px 12px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;border:3px solid #B7282E;border-radius:32px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:1.2;font-weight:bold;color:#B7282E;">代表<br>者印</td></tr></table>
+                    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">代表者印</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;text-align:left;">会社の実印。法務局に登録し、登記や重要な契約に使います。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" align="center" style="padding:20px 12px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;border:3px solid #B7282E;border-radius:32px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:1.2;font-weight:bold;color:#B7282E;">銀行<br>之印</td></tr></table>
+                    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">法人銀行印</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;text-align:left;">法人口座の開設や、手形・小切手に。代表者印と分けて管理します。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" align="center" style="padding:20px 12px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;border:3px solid #B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:1.2;font-weight:bold;color:#B7282E;">角印</td></tr></table>
+                    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">角印（社印）</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;text-align:left;">請求書・見積書・領収書など、毎日の書類に押す印鑑です。</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 個人の印鑑と分ける理由 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <h2 style="margin:0 0 12px;font-size:18px;line-height:1.4;font-weight:bold;color:#000000;">個人の印鑑と、分けて持つ理由</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">守る</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">個人の実印を事業の書類に使い回すと、印影が多くの人の目に触れます。用途ごとに分けることで、悪用の危険を減らせます。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">任せる</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">角印など毎日使う印鑑は、スタッフに預けることもあります。会社の印鑑があれば、個人の印鑑を渡さずに済みます。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">信頼</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:15px;line-height:1.8;">社名の入った印鑑が押された書類は、取引先に事業の確かさを伝えます。</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 相談のご案内 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:24px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#F5EFE4" style="background-color:#F5EFE4;border-left:3px solid #B7282E;padding:14px 18px;font-size:15px;line-height:1.8;color:#333333;">
+                    法人印は、社名の文字数や書体のご希望に合わせてお作りするため、<strong style="color:#000000;">お問い合わせで承っています</strong>。会社名（予定でもかまいません）と、必要な印鑑をお知らせください。
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- メインのボタン -->
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 40px;border-radius:0 0 4px 4px;">
+              <table role="presentation" class="hl-btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#000000" style="border-radius:14px;">
+                    <a href="https://hankolab.myshopify.com/pages/contact" target="_blank" style="display:block;padding:16px 48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.2;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:14px;">法人印について相談する</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:13px;line-height:1.6;color:#666666;">このメールへのご返信でも、ご相談いただけます。</p>
+            </td>
+          </tr>
+
+          <!-- フッター -->
+          <tr>
+            <td align="center" style="padding:32px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.8;color:#666666;">
+              <p style="margin:0;">このメールは、HANKOLAB で印鑑をご購入いただいた方にお送りしています。</p>
+              <p style="margin:12px 0 0;">
+                <a href="https://hankolab.myshopify.com/policies/legal-notice" target="_blank" style="color:#666666;text-decoration:underline;">特定商取引法に基づく表記</a>&nbsp;｜&nbsp;<a href="https://hankolab.myshopify.com/policies/privacy-policy" target="_blank" style="color:#666666;text-decoration:underline;">プライバシーポリシー</a>
+              </p>
+              <p style="margin:12px 0 0;"><a href="#" style="color:inherit;text-decoration:underline;">メールの配信停止</a>&nbsp;｜&nbsp;<a href="#" style="color:inherit;text-decoration:underline;">メールの受け取り設定</a></p>
+              <p style="margin:12px 0 0;">HANKOLAB 印鑑専門店<br>〒100-0005 東京都千代田区丸の内1-1-1 サンプルビル 5F</p>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

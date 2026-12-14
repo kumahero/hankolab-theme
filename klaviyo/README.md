@@ -6,7 +6,7 @@
 | 成果物 | 内容 |
 |---|---|
 | [`flow-architecture.md`](flow-architecture.md) | Flow の詳細設計書。Klaviyo の管理画面でそのまま設定できる粒度（トリガー・フィルター・分岐・待機・各メールの狙い）＋ Mermaid のフロー図 |
-| [`emails/`](emails/) | Klaviyo のカスタム HTML エディタに貼り付ける本番用メール 3種 |
+| [`emails/`](emails/) | Klaviyo のカスタム HTML エディタに貼り付ける本番用メール 8種（2つの Flow のすべてのメール） |
 | [`preview/index.html`](preview/index.html) | サンプルのデータを流し込んだプレビュー（ブラウザで直接開ける。スマホ 375px と PC を並べて表示） |
 | [`tools/build-preview.mjs`](tools/build-preview.mjs) | プレビューを作るスクリプト（依存パッケージなし） |
 | [`../.claude/skills/klaviyo-html-email/`](../.claude/skills/klaviyo-html-email/SKILL.md) | AI 用スキル: Klaviyo の HTML メールのコーディング規約 |
@@ -17,9 +17,14 @@ klaviyo/
 ├── README.md                  この文書
 ├── flow-architecture.md       Flow の詳細設計書
 ├── emails/                    Klaviyo に貼り付ける HTML（本番用）
-│   ├── 01_abandoned_checkout_1.html
-│   ├── 02_abandoned_checkout_2_high_value.html
-│   └── 03_post_purchase_care_and_crosssell.html
+│   ├── 01_abandoned_checkout_1.html                カゴ落ち1通目
+│   ├── 02_abandoned_checkout_2_high_value.html     カゴ落ち2通目（1万円以上）
+│   ├── 03_post_purchase_care_and_crosssell.html    購入14日後
+│   ├── 04_abandoned_checkout_2_standard.html       カゴ落ち2通目（1万円未満）
+│   ├── 05_post_purchase_production_schedule.html   購入3日後
+│   ├── 06_lifecycle_jitsuin.html                   180日後（実印の提案）
+│   ├── 07_lifecycle_business_seal.html             180日後（法人印の提案）
+│   └── 08_lifecycle_gift.html                      180日後（贈り物の提案）
 ├── preview/                   ブラウザ確認用（自動生成）
 └── tools/build-preview.mjs    プレビューの生成スクリプト
 ```
@@ -127,12 +132,11 @@ Placed Order（印鑑を含む注文）─[3日]→ ① 制作スケジュール
 
 1. Klaviyo の Shopify 連携を設定する（Onsite Tracking・顧客と注文の同期をオン）。
 2. ストアで「無料印影プレビュー」「欠け保証」の運用ルールを決め、商品ページ・よくある質問に載せる（[設計書の §0](flow-architecture.md#0-共通の前提)）。
-3. `emails/*.html` を Klaviyo の「Templates ＞ Create Template ＞ HTML」に貼り付ける。`<!-- 差し替え: … -->` の画像を、商品画像・印影の見本画像に置き換える。
+3. `emails/*.html` を Klaviyo の「Templates ＞ Create Template ＞ HTML」に貼り付ける。`<!-- 差し替え: … -->` の画像（商品画像・印影の見本・職人の写真・お祝いのイラスト）と、カゴ落ち2通目（1万円未満）の人気ランキング（今は仮の内容）を、実際のものに置き換える。
 4. [`flow-architecture.md`](flow-architecture.md) の表のとおりに Flow を作り、「Preview & Test」で実際のプロフィール・イベントを選んで表示を確認する。
 5. テスト送信で Gmail・iOS メール・Outlook の表示を確認してから、Flow を「Live」にする。
 
 ## 今後の作成予定
 
-- Flow 1 Email 2B（10,000円未満：職人の手仕上げ＋人気ランキング）
-- Flow 2 Email 1（制作スケジュール）・Email 3（ライフイベント 3種）
 - 閲覧のみ（Viewed Product）の Flow、お祝いシーズン（3月・9月）のキャンペーン配信
+- 法人印を商品として登録したら、180日後の法人印のメール（07）のボタンを、お問い合わせから商品ページに変更する
