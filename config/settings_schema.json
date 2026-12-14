@@ -2131,5 +2131,121 @@
         "label": "特定商取引法に基づく表記の URL"
       }
     ]
+  },
+  {
+    "name": "お届け日時の指定（hankolab）",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "カート（ページとドロワー）の購入手続きボタンの上に、お届け希望日・時間帯の指定欄を出します。選んだ内容は、注文管理画面の「追加の詳細」に「配送希望日」「配送希望時間帯」として表示されます。"
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_enabled",
+        "label": "お届け日時の指定を表示する",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_show_in_drawer",
+        "label": "カートドロワーにも表示する",
+        "info": "ドロワーでは開閉式（タップで開く）で表示します",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "hl_delivery_heading",
+        "label": "見出し",
+        "default": "お届け日時の指定"
+      },
+      {
+        "type": "header",
+        "content": "指定できる日付"
+      },
+      {
+        "type": "number",
+        "id": "hl_delivery_lead_days",
+        "label": "最短お届けまでの営業日数（リードタイム）",
+        "info": "今日から数えて、この営業日数より前の日付は選べません（休業日は数えません）。制作・発送にかかる日数と、配送にかかる日数の合計にしてください",
+        "default": 4
+      },
+      {
+        "type": "number",
+        "id": "hl_delivery_max_days",
+        "label": "指定できる期間（今日から何日先まで）",
+        "default": 30
+      },
+      {
+        "type": "paragraph",
+        "content": "休業日の曜日（営業日数に数えず、お届け日にも指定できません）"
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_sun",
+        "label": "日曜",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_mon",
+        "label": "月曜",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_tue",
+        "label": "火曜",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_wed",
+        "label": "水曜",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_thu",
+        "label": "木曜",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_fri",
+        "label": "金曜",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "hl_delivery_closed_sat",
+        "label": "土曜",
+        "default": true
+      },
+      {
+        "type": "textarea",
+        "id": "hl_delivery_closed_dates",
+        "label": "休業日（日付）",
+        "info": "1行に1つ。「2026-12-29」または「2026-12-29〜2027-01-03」の形で、年末年始・夏季休業などを書きます。# から後はメモとして無視します",
+        "placeholder": "2026-12-29〜2027-01-04 # 年末年始"
+      },
+      {
+        "type": "header",
+        "content": "時間帯と注意書き"
+      },
+      {
+        "type": "textarea",
+        "id": "hl_delivery_timeslots",
+        "label": "お届け時間帯の選択肢（1行に1つ）",
+        "info": "「指定なし」は自動で先頭に入ります。配送業者の時間帯に合わせてください",
+        "default": "午前中\n14:00〜16:00\n16:00〜18:00\n18:00〜20:00\n19:00〜21:00"
+      },
+      {
+        "type": "richtext",
+        "id": "hl_delivery_note",
+        "label": "注意書き",
+        "info": "最短お届けまでの営業日数を変えたら、ここの日数も合わせてください",
+        "default": "<p>※オーダーメイド商品のため、ご注文から4営業日以降をご指定ください。</p>"
+      }
+    ]
   }
 ]
