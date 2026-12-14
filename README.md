@@ -26,6 +26,10 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | [#19](https://github.com/kumahero/hankolab-theme/pull/19) |
 | 日本語フォント（端末のフォント）と文字組み（行間・改行） | ✅ 完了 | `snippets/hl-japanese-typography.liquid`、`config/settings_data.json` | [#29](https://github.com/kumahero/hankolab-theme/pull/29) |
 
+### CRM（Klaviyo 連携）
+
+カゴ落ちフォローと購入後フォローの Flow 設計書、Klaviyo に貼り付ける HTML メール 3種を [`klaviyo/`](klaviyo/README.md) にまとめています。テーマのファイルは変更していません。
+
 ### 実装の見どころ
 
 - **アプリなしの注文カスタマイズ**: 彫刻文字・書体・希望運気などを Line Item Properties で注文に残す。3本セットは1本ごとに指定できる。
@@ -49,7 +53,8 @@ assets/hl-*            JS・イラスト（SVG）
 docs/plan.md           実装計画と決定事項
 docs/products-import.* 商品の一括登録用 CSV と手順（テーマには含まれない）
 CLAUDE.md              開発ルール（AI エージェント向けを兼ねる）
-.claude/skills/        セクション構築・スマホ UI 最適化の作業手順
+.claude/skills/        セクション構築・スマホ UI 最適化・Klaviyo のメールと Flow 設計の作業手順
+klaviyo/               Klaviyo 連携の CRM 設計書・メールの HTML（テーマには含まれない）
 ```
 
 ## 開発の進め方
