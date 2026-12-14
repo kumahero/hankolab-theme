@@ -6,6 +6,7 @@
   ページを開いた時点でカートに印鑑がなかった場合（商品ページで追加してからドロワーを開いた場合など）に動かない。
   - assets/hl-case-sync.js: 印鑑の行を削除・数量変更したときに、同じ _hl_group のケースの行を合わせる
   - assets/hl-engraving-edit.js: カートの「彫刻内容を変更」「熨斗の内容を変更」ボタン
+  - assets/hl-delivery-datetime.js: カートのお届け希望日・時間帯の指定欄（テーマ設定で無効にしていれば読み込まない）
   どちらも type="module" なので、同じ URL は1回しか実行されない。
 
   @example
@@ -13,3 +14,6 @@
 {%- enddoc -%}
 <script src="{{ 'hl-case-sync.js' | asset_url }}" type="module" fetchpriority="low"></script>
 <script src="{{ 'hl-engraving-edit.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- if settings.hl_delivery_enabled -%}
+  <script src="{{ 'hl-delivery-datetime.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}

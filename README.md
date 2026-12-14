@@ -24,6 +24,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 | 購入前の案内（特定商取引法・返品と交換・配送と送料・支払い方法） | ✅ 完了 | `snippets/hl-purchase-links.liquid`、`blocks/hl-purchase-links.liquid`、`templates/product.json` | [#24](https://github.com/kumahero/hankolab-theme/pull/24) |
 | 追従カートバーに合計の目安（税込）を表示 | ✅ 完了 | `snippets/hl-sticky-total.liquid`、`assets/hl-addon-picker.js` | [#21](https://github.com/kumahero/hankolab-theme/pull/21) |
 | 戻る・再読み込みでの入力内容の復元（カート追加後は消去） | ✅ 完了 | `assets/hl-engraving-form.js` | [#19](https://github.com/kumahero/hankolab-theme/pull/19) |
+| カートでのお届け希望日・時間帯の指定（営業日・休業日の判定、注文の「追加の詳細」に保存） | ✅ 完了 | `snippets/hl-delivery-datetime-picker.liquid`、`assets/hl-delivery-datetime.js`、`config/settings_schema.json` | （このプルリクエスト） |
 | 日本語フォント（端末のフォント）と文字組み（行間・改行） | ✅ 完了 | `snippets/hl-japanese-typography.liquid`、`config/settings_data.json` | [#29](https://github.com/kumahero/hankolab-theme/pull/29) |
 
 ### CRM（Klaviyo 連携）
@@ -53,7 +54,7 @@ assets/hl-*            JS・イラスト（SVG）
 docs/plan.md           実装計画と決定事項
 docs/products-import.* 商品の一括登録用 CSV と手順（テーマには含まれない）
 CLAUDE.md              開発ルール（AI エージェント向けを兼ねる）
-.claude/skills/        セクション構築・スマホ UI 最適化・Klaviyo のメールと Flow 設計の作業手順
+.claude/skills/        セクション構築・スマホ UI 最適化・カート属性・Klaviyo のメールと Flow 設計の作業手順
 klaviyo/               Klaviyo 連携の CRM 設計書・メールの HTML（テーマには含まれない）
 ```
 
