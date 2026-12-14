@@ -83,6 +83,8 @@ Shopify テーマ「Horizon」をベースにした、日本市場向け EC サ�
 
 - 新しいセクション・ブロックの作成や改修 → `.claude/skills/shopify-section-builder/`
 - デザイン調整・CSS 編集・商品ページやトップページの UI 作成 → `.claude/skills/mobile-first-cro/`
+- Klaviyo のメール（HTML）の作成・修正 → `.claude/skills/klaviyo-html-email/`
+- Klaviyo の Flow（自動配信）の設計 → `.claude/skills/klaviyo-flow-architect/`
 
 ---
 
