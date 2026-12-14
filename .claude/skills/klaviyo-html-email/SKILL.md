@@ -79,7 +79,11 @@ Klaviyo の「HTML テンプレート（カスタム HTML エディタ）」に�
   - 印影・ロゴなど和の飾りだけ明朝: `'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif`
 - **ボタン**: メインはテーマのメインボタンと同じ **墨地に白文字・角丸 14px**。サブは白地に墨の 1px 枠。朱色はラベル・印・強調だけに使い、ボタンの地には使わない（テーマと同じ使い分け）。
 - 角丸はカード 4px・ボタン 14px（テーマの `card_corner_radius`・`button_border_radius_primary`）。
-- ロゴ画像がない状態でも崩れないよう、ヘッダーは **朱色の四角い「印」の文字マーク＋「HANKOLAB」の文字** で組む（画像を使わない）。
+- **ロゴ**: ヘッダーには、ストアのロゴ画像（テーマ設定の `logo` と同じ、Shopify の「ファイル」の `HANKO_LAB_LOGO_….png`）を使う。
+  - URL: `https://hankolab.myshopify.com/cdn/shop/files/HANKO_LAB_LOGO_848e31f2-3e54-45e4-8bc6-3f8a8c2062b9.png?width=240`（表示幅の2倍で読み込む）
+  - `width="120" height="80"`（元画像の縦横比 3:2）、`style="display:block;width:120px;max-width:120px;height:auto;margin:0 auto;border:0;"`
+  - 画像がブロックされても名前が分かるよう、`alt="HANKOLAB"` を付け、img の style に文字のフォント・大きさ・色（20px・太字・墨）も書く。
+  - ロゴを差し替えたら、8通の URL をまとめて置き換える（ファイル名が変わるため）。
 - 価格は **税込** と書く。テーマと同じく「11,000円（税込）以上で送料無料」「ご注文確定後 7〜14営業日以内に発送」の表記に合わせる。
 
 ### ボタンの書き方（Outlook でも押せる形）
