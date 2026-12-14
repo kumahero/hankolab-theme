@@ -43,7 +43,7 @@ Klaviyo の管理画面（Flows ＞ Create Flow ＞ Build your own）で、こ�
 | 項目 | 設定値 |
 |---|---|
 | Flow 名 | `HL_01_カゴ落ちフォロー` |
-| Trigger | Metric: **`Checkout Started`** |
+| Trigger | Metric: **`Checkout Started`**（Klaviyo の Shopify 連携での表示名は `Started Checkout`） |
 | Trigger Filter | なし（すべてのカートが対象） |
 | Flow Filter | **`Placed Order zero times since starting this flow`**<br>AND `Can receive email marketing` |
 | Re-entry | 同じ人は 7日に1回まで（Flow Filter に `Has not been in flow in the last 7 days` を追加） |
@@ -153,7 +153,7 @@ flowchart TD
 |---|---|
 | Flow 名 | `HL_02_購入後フォロー_ライフイベント` |
 | Trigger | Metric: **`Placed Order`** |
-| Trigger Filter | `Items contains 個人用`（印鑑本体を含む注文だけ。ケース・朱肉だけの注文は対象外） |
+| Trigger Filter | `Items contains 個人用 実印` OR `個人用 銀行印` OR `個人用 認印` OR `個人用 印鑑3本セット`（印鑑本体を含む注文だけ。ケース・朱肉だけの注文は対象外。`Items` は商品名のリストで、部分一致ではなく商品名ごとに判定するため4つを OR でつなぐ） |
 | Flow Filter | `Can receive email marketing` |
 | Re-entry | 注文のたびに入る（制限なし）。ただし Email 3 の前に「最近注文した人」を外す（下記） |
 | Smart Sending | Email 1（制作スケジュール）は **オフ**（取引に関わる案内のため確実に届ける）、Email 2・3 は オン |
@@ -200,6 +200,8 @@ flowchart TD
 | 10 | Email | Email 3G／3A／3B | 180日 |
 
 #### 14日後に「発送済みか」で分ける理由
+
+> Klaviyo では分岐の先を1つに合流させられない。そのため実際の Flow では、「発送済み」と「未発送 → 7日待つ」の両方の枝に、Email 2 から先（Email 2 → 166日 → 分岐 → Email 3）を同じ内容で置く（[`tools/setup-flows.mjs`](tools/setup-flows.mjs) はそのように作る）。
 
 発送は **ご注文確定後 7〜14営業日** なので、注文から14日（暦日）の時点では、まだ届いていない人がいます。届いていない印鑑の「押し方」を送ると、「まだ届かないのに」と不安と問い合わせを増やします。そこで、Shopify の `Fulfilled Order`（発送済み）を確認し、未発送の人だけ 7日待ってから送ります（21日なら 14営業日の発送 ＋ 配送日数に収まる）。
 
@@ -263,4 +265,5 @@ flowchart TD
 | `emails/08_lifecycle_gift.html` | Flow 2 Email 3G | ✅ |
 
 - `emails/` の HTML は Klaviyo に貼り付ける本番用です（Klaviyo の変数が入っています）。
+- テンプレートの登録と、この設計書のとおりの Flow の作成（下書き）は、`node klaviyo/tools/setup-flows.mjs --apply` で自動化できます（手順は [README](README.md#自動で作るtoolssetup-flowsmjs)）。
 - ブラウザで見た目を確認するときは、`node klaviyo/tools/build-preview.mjs` でサンプルのデータを流し込んだ `preview/*.html` を開いてください。
