@@ -28,7 +28,7 @@ Shopify 公式テーマ「Horizon」をベースに、**有料アプリを使わ
 
 ### CRM（Klaviyo 連携）
 
-カゴ落ちフォローと購入後フォローの Flow 設計書、Klaviyo に貼り付ける HTML メール 3種を [`klaviyo/`](klaviyo/README.md) にまとめています。テーマのファイルは変更していません。
+カゴ落ちフォローと購入後フォローの Flow 設計書、Klaviyo に貼り付ける HTML メール 8種（2つの Flow のすべてのメール）を [`klaviyo/`](klaviyo/README.md) にまとめています。テーマのファイルは変更していません。
 
 ### 実装の見どころ
 

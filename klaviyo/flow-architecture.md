@@ -60,7 +60,7 @@ flowchart TD
   E1 --> D2[/"Time Delay: 23 hours<br>（開始から24時間）"/]
   D2 --> S1{"Trigger Split<br>$value is at least 10000"}
   S1 -- "Yes：10,000円以上<br>（実印・3本セット検討層）" --> E2A["Email 2A: 無料印影プレビュー ＋ 欠け保証<br>02_abandoned_checkout_2_high_value.html"]
-  S1 -- "No：10,000円未満<br>（認印・銀行印）" --> E2B["Email 2B: 職人の手仕上げ ＋ 人気ランキング<br>（HTML は今後作成）"]
+  S1 -- "No：10,000円未満<br>（認印・銀行印）" --> E2B["Email 2B: 職人の手仕上げ ＋ 人気ランキング<br>04_abandoned_checkout_2_standard.html"]
   E2A --> X([Flow 終了])
   E2B --> X
   F -. "購入したら、次の送信の直前に Flow から外れる" .-> OUT([対象外])
@@ -122,10 +122,10 @@ flowchart TD
 
 | 項目 | 内容 |
 |---|---|
-| HTML | 今回は作成しない（Email 2A と同じ骨組みで、本文の2つのブロックを差し替える） |
+| HTML | [`emails/04_abandoned_checkout_2_standard.html`](emails/04_abandoned_checkout_2_standard.html) |
 | 件名 | 一本ずつ、職人が手で仕上げています |
 | プレヘッダー | 銀行印・認印で選ばれている素材と書体をご紹介します |
-| 伝えること | ① 機械彫りのあと職人が手で仕上げる工程（文字の線・枠の太さを整える）② 人気ランキング（銀行印・認印で選ばれている素材×書体の上位3つ。毎月、注文データから更新）③ カートの中身 |
+| 伝えること | ① 機械彫りのあと職人が手で仕上げる工程（文字の線・枠の太さを整える）② 人気ランキング（銀行印・認印で選ばれている素材×書体の上位3つ。**毎月、注文データから更新する。HTML の今の内容は仮**）③ カートの中身と送料無料の条件 |
 | メインのボタン | ご注文手続きに戻る |
 
 ### 計測と改善
@@ -164,7 +164,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   T(["Trigger: Placed Order<br>Trigger Filter: Items contains 個人用"]) --> D1[/"Time Delay: 3 days（10:00）"/]
-  D1 --> E1["Email 1: 注文御礼 ＋ 制作スケジュール<br>（HTML は今後作成）"]
+  D1 --> E1["Email 1: 注文御礼 ＋ 制作スケジュール<br>05_post_purchase_production_schedule.html"]
   E1 --> D2[/"Time Delay: 11 days（10:00）<br>（注文から14日）"/]
   D2 --> C1{"Conditional Split<br>Fulfilled Order at least once<br>since starting this flow"}
   C1 -- "No：まだ発送していない" --> D2b[/"Time Delay: 7 days"/]
@@ -174,10 +174,10 @@ flowchart TD
   D3 --> C2{"Conditional Split<br>Placed Order zero times<br>in the last 30 days"}
   C2 -- "No：最近注文した" --> X([Flow 終了])
   C2 -- "Yes" --> S1{"Trigger Split<br>Items contains ギフト包装・熨斗"}
-  S1 -- "Yes：贈り物として購入" --> E3G["Email 3G: 次のお祝いの贈り物の提案"]
+  S1 -- "Yes：贈り物として購入" --> E3G["Email 3G: 次のお祝いの贈り物の提案<br>08_lifecycle_gift.html"]
   S1 -- "No：自分用" --> C3{"Conditional Split<br>Placed Order where Items contains<br>個人用 実印 or 個人用 印鑑3本セット<br>at least once over all time"}
-  C3 -- "Yes：実印は持っている" --> E3A["Email 3A: 事業拡大 → 法人印・銀行印"]
-  C3 -- "No：実印がない" --> E3B["Email 3B: 就職・結婚・新生活 → 実印"]
+  C3 -- "Yes：実印は持っている" --> E3A["Email 3A: 事業拡大 → 法人印・銀行印<br>07_lifecycle_business_seal.html"]
+  C3 -- "No：実印がない" --> E3B["Email 3B: 就職・結婚・新生活 → 実印<br>06_lifecycle_jitsuin.html"]
   E3G --> X
   E3A --> X
   E3B --> X
@@ -209,12 +209,12 @@ flowchart TD
 
 | 項目 | 内容 |
 |---|---|
-| HTML | 今回は作成しない |
+| HTML | [`emails/05_post_purchase_production_schedule.html`](emails/05_post_purchase_production_schedule.html) |
 | 件名 | ただいま、職人がお作りしています |
 | プレヘッダー | お届けまでの流れと、発送の目安をご案内します |
 | 読む人の状態 | 注文確認メールは届いたが、その後の連絡がなく「本当に作られているのか」「いつ届くのか」が気になり始める |
 | 伝えること | ① 制作の流れ（ご注文確認 → 印影デザイン → 彫刻 → 職人の手仕上げ → 検品 → 発送）と今どの段階か ② 発送の目安（ご注文確定後 7〜14営業日）③ 実印・3本セットは、印影プレビューのメールが届くので確認してほしいこと ④ 発送したら Shopify の発送通知メールが届くこと |
-| メインのボタン | ご注文内容を確認する（Shopify の注文状況ページ） |
+| メインのボタン | ご注文内容を確認する（Shopify の注文状況ページ `event.extra.order_status_url`。値がなければマイページ） |
 | クロスセル | **入れない**（御礼と安心だけに絞る） |
 
 #### Email 2：押し方・お手入れ ＋ ケース・朱肉のご案内（14日後・発送済み）
@@ -231,14 +231,13 @@ flowchart TD
 
 #### Email 3：ライフイベントに合わせた追加提案（180日後）
 
-| 分岐 | 件名 | 伝えること | メインのボタン |
-|---|---|---|---|
-| 3B：自分用・実印なし | 就職・結婚・新生活に、実印をひとつ | 住宅ローン・車の購入・相続など、実印が必要になる場面。前回と同じ書体で揃えられること | 実印を見る |
-| 3A：自分用・実印あり | 事業を始めるときの、法人印・銀行印 | 開業・法人設立で必要な印鑑（代表者印・銀行印・角印）。個人の印鑑と分けて使う理由 | 法人印について相談する（お問い合わせ） |
-| 3G：贈り物として購入 | 次のお祝いにも、名前を贈る | 出産・就職・結婚祝い（テーマの「お祝いから選ぶ」と同じ3シーン）。ギフト包装・熨斗が無料 | お祝いから選ぶ（トップのセクション） |
+| 分岐 | HTML | 件名 | 伝えること | メインのボタン |
+|---|---|---|---|---|
+| 3B：自分用・実印なし | [`06_lifecycle_jitsuin.html`](emails/06_lifecycle_jitsuin.html) | 就職・結婚・新生活に、実印をひとつ | 就職・結婚・住まいで実印が必要になる場面。お持ちの印鑑とサイズ・素材・書体を揃える方法。印影プレビューと欠け保証 | 実印を見る（サブ: 3本セット） |
+| 3A：自分用・実印あり | [`07_lifecycle_business_seal.html`](emails/07_lifecycle_business_seal.html) | 事業を始めるときの、法人印・銀行印 | 開業・法人設立で使う印鑑（代表者印・法人銀行印・角印）。個人の印鑑と分けて持つ理由 | 法人印について相談する（お問い合わせ） |
+| 3G：贈り物として購入 | [`08_lifecycle_gift.html`](emails/08_lifecycle_gift.html) | 次のお祝いにも、名前を贈る | 出産・卒業成人就職・結婚祝い（テーマの「お祝いから選ぶ」と同じ3シーン・同じ説明文）。ギフト包装・熨斗が無料 | お祝いから選ぶ（トップページ） |
 
 - 法人印は現在のストアの商品にないため、3A は「お問い合わせ」に誘導する（商品を追加したら商品ページに変更）。
-- 3つとも HTML は今回は作成しない。
 
 ### 計測と改善
 
@@ -257,7 +256,11 @@ flowchart TD
 | `emails/01_abandoned_checkout_1.html` | Flow 1 Email 1 | ✅ |
 | `emails/02_abandoned_checkout_2_high_value.html` | Flow 1 Email 2A | ✅ |
 | `emails/03_post_purchase_care_and_crosssell.html` | Flow 2 Email 2 | ✅ |
-| Flow 1 Email 2B、Flow 2 Email 1・3 | — | 未作成（狙いは上記） |
+| `emails/04_abandoned_checkout_2_standard.html` | Flow 1 Email 2B | ✅ |
+| `emails/05_post_purchase_production_schedule.html` | Flow 2 Email 1 | ✅ |
+| `emails/06_lifecycle_jitsuin.html` | Flow 2 Email 3B | ✅ |
+| `emails/07_lifecycle_business_seal.html` | Flow 2 Email 3A | ✅ |
+| `emails/08_lifecycle_gift.html` | Flow 2 Email 3G | ✅ |
 
 - `emails/` の HTML は Klaviyo に貼り付ける本番用です（Klaviyo の変数が入っています）。
 - ブラウザで見た目を確認するときは、`node klaviyo/tools/build-preview.mjs` でサンプルのデータを流し込んだ `preview/*.html` を開いてください。
