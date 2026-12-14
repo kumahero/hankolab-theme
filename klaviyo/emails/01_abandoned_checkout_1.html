@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!--
+  HANKOLAB / Klaviyo HTML テンプレート
+  Flow   : HL_01_カゴ落ちフォロー ＞ Email 1（Checkout Started から 1時間後）
+  件名   : 彫刻内容は、そのままお預かりしています
+  プレヘッダー: 書体・サイズ・運気で迷ったら、選び方の目安をご覧ください
+  使う変数:
+    first_name / person.last_name / person.first_name（宛名）
+    event.extra.line_items（カートの商品）、event|lookup:'$value'（合計・税込）
+    event.extra.responsive_checkout_url（カートに戻るリンク）
+    organization.name / organization.full_address（フッター）
+  差し替え: なし（画像はイベントの商品画像だけを使う）
+  規約   : .claude/skills/klaviyo-html-email/SKILL.md
+-->
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>彫刻内容は、そのままお預かりしています</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td,th,p,a,span{font-family:'Meiryo',sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    /* リンクの色のリセット（iOS の自動リンク） */
+    a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
+    u + #body a{color:inherit;text-decoration:none;}
+    /* スマホ（375px 基準） */
+    @media only screen and (max-width:620px){
+      .hl-container{width:100% !important;}
+      .hl-px{padding-left:20px !important;padding-right:20px !important;}
+      .hl-stack{display:block !important;width:100% !important;box-sizing:border-box !important;}
+      .hl-stack-gap{padding-top:12px !important;}
+      .hl-h1{font-size:22px !important;}
+      .hl-hide-sp{display:none !important;}
+      .hl-btn{width:100% !important;}
+      .hl-item-img{width:72px !important;}
+    }
+  </style>
+</head>
+<body id="body" style="margin:0;padding:0;background-color:#F5EFE4;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- プレヘッダー -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5EFE4;">
+    書体・サイズ・運気で迷ったら、選び方の目安をご覧ください&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE4;">
+    <tr>
+      <td align="center" style="padding:16px 8px 40px;">
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" class="hl-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+          <!-- ブラウザで表示 -->
+          <tr>
+            <td align="right" style="padding:0 4px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.5;color:#666666;">
+              {% web_view 'ブラウザで表示' %}
+            </td>
+          </tr>
+
+          <!-- ヘッダー（ロゴ） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px 4px 0 0;padding:24px 20px;border-bottom:1px solid #DFDFDF;">
+              <a href="https://hankolab.myshopify.com/" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:18px;line-height:32px;font-weight:bold;color:#FFFFFF;">印</td>
+                    <td style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:20px;line-height:1;font-weight:bold;letter-spacing:0.12em;color:#000000;">HANKOLAB</td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- メイン -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:bold;letter-spacing:0.08em;color:#B7282E;">ご入力内容を保存しています</p>
+              <h1 class="hl-h1" style="margin:0 0 20px;font-size:26px;line-height:1.4;font-weight:bold;color:#000000;">彫刻内容は、<br>そのままお預かりしています</h1>
+              <p style="margin:0;font-size:16px;line-height:1.8;">
+                {% if person.last_name %}{{ person.last_name }} {{ first_name|default:'' }} 様{% else %}{{ first_name|default:'お客様' }}{% if person.first_name %} 様{% endif %}{% endif %}
+              </p>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.8;">
+                HANKOLAB をご覧いただき、ありがとうございます。<br>
+                ご注文手続きの途中で止まっているようでしたので、ご連絡いたしました。ご入力いただいた彫刻文字・書体・希望運気は保存されていますので、<strong style="color:#000000;">入力し直さずに続きからお手続きいただけます。</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- カートの商品 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:24px 40px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #DFDFDF;">
+                {% for item in event.extra.line_items %}
+                <tr>
+                  <td class="hl-item-img" width="88" valign="top" style="width:88px;padding:16px 0;border-bottom:1px solid #DFDFDF;">
+                    {% if item.product.images.0.src %}
+                    <img src="{{ item.product.images.0.src }}" width="88" alt="{{ item.product.title }}" style="display:block;width:100%;max-width:88px;height:auto;border:0;border-radius:4px;background-color:#F5EFE4;">
+                    {% else %}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr><td height="72" align="center" valign="middle" bgcolor="#F5EFE4" style="height:72px;background-color:#F5EFE4;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:24px;font-weight:bold;color:#B7282E;">印</td></tr>
+                    </table>
+                    {% endif %}
+                  </td>
+                  <td valign="top" style="padding:16px 0 16px 16px;border-bottom:1px solid #DFDFDF;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                    <p style="margin:0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">{{ item.product.title }}</p>
+                    {% if item.variant_title %}<p style="margin:4px 0 0;font-size:14px;line-height:1.6;color:#666666;">{{ item.variant_title }}</p>{% endif %}
+                    <p style="margin:4px 0 0;font-size:14px;line-height:1.6;color:#666666;">数量：{{ item.quantity }}</p>
+                  </td>
+                  <td valign="top" align="right" style="padding:16px 0 16px 8px;border-bottom:1px solid #DFDFDF;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.5;color:#000000;white-space:nowrap;">
+                    {{ item.line_price|floatformat:0 }}円
+                  </td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td colspan="3" align="right" style="padding:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.5;color:#000000;">
+                    合計 <strong style="font-size:20px;">{{ event|lookup:'$value'|floatformat:0 }}円</strong><span style="font-size:13px;color:#666666;">（税込）</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- メインのボタン -->
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 40px;">
+              <table role="presentation" class="hl-btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#000000" style="border-radius:14px;">
+                    <a href="{{ event.extra.responsive_checkout_url }}" target="_blank" style="display:block;padding:16px 48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.2;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:14px;">ご注文手続きに戻る</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:13px;line-height:1.6;color:#666666;">ご注文確定後 7〜14営業日以内に発送／11,000円（税込）以上で送料無料</p>
+            </td>
+          </tr>
+
+          <!-- 選び方ガイド：見出し -->
+          <tr>
+            <td class="hl-px" bgcolor="#F1ECE0" style="background-color:#F1ECE0;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">GUIDE</p>
+              <h2 style="margin:0 0 8px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">迷ったときの、選び方の目安</h2>
+              <p style="margin:0;font-size:15px;line-height:1.8;">書体・サイズ・運気は、印鑑の用途から選ぶと迷いません。</p>
+            </td>
+          </tr>
+
+          <!-- 選び方ガイド：3つのカード -->
+          <tr>
+            <td class="hl-px" bgcolor="#F1ECE0" style="background-color:#F1ECE0;padding:16px 40px 40px;">
+
+              <!-- 書体 -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px;">
+                <tr>
+                  <td style="padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;border:2px solid #B7282E;border-radius:14px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:14px;line-height:28px;font-weight:bold;color:#B7282E;">壱</td>
+                        <td style="padding-left:12px;font-size:17px;line-height:1.4;font-weight:bold;color:#000000;">書体の選び方</td>
+                      </tr>
+                    </table>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+                      <tr>
+                        <td width="72" valign="top" style="width:72px;padding:8px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">実印</td>
+                        <td valign="top" style="padding:8px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.7;"><strong style="color:#000000;">印相体・篆書体</strong><br>複雑で読み取りにくく、まねされにくい書体です。</td>
+                      </tr>
+                      <tr>
+                        <td width="72" valign="top" style="width:72px;padding:8px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">銀行印</td>
+                        <td valign="top" style="padding:8px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.7;"><strong style="color:#000000;">篆書体・古印体</strong><br>格式があり、読みやすさと防犯のバランスが取れています。</td>
+                      </tr>
+                      <tr>
+                        <td width="72" valign="top" style="width:72px;padding:8px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">認印</td>
+                        <td valign="top" style="padding:8px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:15px;line-height:1.7;"><strong style="color:#000000;">古印体・楷書体</strong><br>読みやすく、宅配便の受け取りなど毎日の場面に向きます。</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="12" style="height:12px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+
+              <!-- サイズ -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px;">
+                <tr>
+                  <td style="padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;border:2px solid #B7282E;border-radius:14px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:14px;line-height:28px;font-weight:bold;color:#B7282E;">弐</td>
+                        <td style="padding-left:12px;font-size:17px;line-height:1.4;font-weight:bold;color:#000000;">サイズの選び方</td>
+                      </tr>
+                    </table>
+                    <p style="margin:16px 0 12px;font-size:15px;line-height:1.8;">実印 ＞ 銀行印 ＞ 認印 の順に大きくすると、取り違えを防げます。</p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="hl-stack" width="33%" valign="top" align="center" style="padding:12px 4px;border:1px solid #DFDFDF;border-radius:4px;font-size:14px;line-height:1.6;">
+                          <span style="font-weight:bold;color:#B7282E;">実印</span><br><strong style="font-size:18px;color:#000000;">15.0〜18.0mm</strong><br><span style="font-size:13px;color:#666666;">女性は13.5〜15.0mmも</span>
+                        </td>
+                        <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                        <td class="hl-stack hl-stack-gap" width="33%" valign="top" align="center" style="padding:12px 4px;border:1px solid #DFDFDF;border-radius:4px;font-size:14px;line-height:1.6;">
+                          <span style="font-weight:bold;color:#B7282E;">銀行印</span><br><strong style="font-size:18px;color:#000000;">12.0〜15.0mm</strong><br><span style="font-size:13px;color:#666666;">実印より一回り小さく</span>
+                        </td>
+                        <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                        <td class="hl-stack hl-stack-gap" width="33%" valign="top" align="center" style="padding:12px 4px;border:1px solid #DFDFDF;border-radius:4px;font-size:14px;line-height:1.6;">
+                          <span style="font-weight:bold;color:#B7282E;">認印</span><br><strong style="font-size:18px;color:#000000;">10.5〜12.0mm</strong><br><span style="font-size:13px;color:#666666;">書類の枠に収まる大きさ</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="12" style="height:12px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+
+              <!-- 開運テーマ -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px;">
+                <tr>
+                  <td style="padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;border:2px solid #B7282E;border-radius:14px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:14px;line-height:28px;font-weight:bold;color:#B7282E;">参</td>
+                        <td style="padding-left:12px;font-size:17px;line-height:1.4;font-weight:bold;color:#000000;">開運テーマ（希望運気）の選び方</td>
+                      </tr>
+                    </table>
+                    <p style="margin:16px 0 12px;font-size:15px;line-height:1.8;">願いに合わせて <strong style="color:#000000;">最大3つ</strong> までお選びいただけます。職人が文字の配置や線の流れに込めてお彫りします。</p>
+                    <p style="margin:0;font-size:14px;line-height:2.2;">
+                      <span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">金運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">仕事運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">健康運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">恋愛運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">家庭運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">対人運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">開運</span><span style="display:inline-block;padding:0 10px;margin:0 4px 6px 0;border:1px solid #B7282E;border-radius:100px;color:#B7282E;line-height:26px;">厄除け</span>
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+                      <tr>
+                        <td bgcolor="#F5EFE4" style="background-color:#F5EFE4;border-left:3px solid #B7282E;padding:12px 16px;font-size:15px;line-height:1.8;">
+                          迷ったら <strong style="color:#000000;">「職人におまかせ」</strong> をお選びください。お名前の画数と字形から、職人がふさわしい運気を込めてお彫りします。
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- ご相談 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;border-radius:0 0 4px 4px;">
+              <p style="margin:0;font-size:15px;line-height:1.8;">ご不明な点は、<strong style="color:#000000;">このメールにそのままご返信</strong> ください。印鑑に詳しいスタッフがお答えします。</p>
+              <p style="margin:20px 0 0;text-align:center;">
+                <a href="{{ event.extra.responsive_checkout_url }}" target="_blank" style="font-size:15px;line-height:1.6;font-weight:bold;color:#000000;text-decoration:underline;">入力内容を確認して、お手続きを続ける</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- フッター -->
+          <tr>
+            <td align="center" style="padding:32px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.8;color:#666666;">
+              <p style="margin:0;">このメールは、HANKOLAB でご注文手続きを始められた方にお送りしています。<br>行き違いでご注文済みの場合は、ご容赦ください。</p>
+              <p style="margin:12px 0 0;">
+                <a href="https://hankolab.myshopify.com/policies/legal-notice" target="_blank" style="color:#666666;text-decoration:underline;">特定商取引法に基づく表記</a>&nbsp;｜&nbsp;<a href="https://hankolab.myshopify.com/policies/privacy-policy" target="_blank" style="color:#666666;text-decoration:underline;">プライバシーポリシー</a>
+              </p>
+              <p style="margin:12px 0 0;">{% unsubscribe 'メールの配信停止' %}&nbsp;｜&nbsp;{% manage_preferences 'メールの受け取り設定' %}</p>
+              <p style="margin:12px 0 0;">{{ organization.name }}<br>{{ organization.full_address }}</p>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

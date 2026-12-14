@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!--
+  HANKOLAB / Klaviyo HTML テンプレート
+  Flow   : HL_01_カゴ落ちフォロー ＞ Email 2A（開始から 24時間後・Trigger Split「$value is at least 10000」の Yes）
+  件名   : 実印は、彫る前に印影をご確認いただけます
+  プレヘッダー: 仕上がりを見てから彫刻。欠けても10年間は無料で彫り直します
+  使う変数:
+    first_name / person.last_name / person.first_name（宛名）
+    event.extra.line_items（カートの商品）、event|lookup:'$value'（合計・税込。送料無料の判定にも使う）
+    event.extra.responsive_checkout_url（カートに戻るリンク）
+    organization.name / organization.full_address（フッター）
+  差し替え:
+    印影プレビューの見本画像（placehold.co のダミー）→ 実際の印影デザインの見本画像（幅 1040px 以上・PNG）
+  前提   : 「無料印影プレビュー」「欠け保証（10年）」をストアで提供していること（klaviyo/flow-architecture.md の §0）
+  規約   : .claude/skills/klaviyo-html-email/SKILL.md
+-->
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>実印は、彫る前に印影をご確認いただけます</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td,th,p,a,span{font-family:'Meiryo',sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
+    u + #body a{color:inherit;text-decoration:none;}
+    @media only screen and (max-width:620px){
+      .hl-container{width:100% !important;}
+      .hl-px{padding-left:20px !important;padding-right:20px !important;}
+      .hl-stack{display:block !important;width:100% !important;box-sizing:border-box !important;}
+      .hl-stack-gap{padding-top:12px !important;}
+      .hl-h1{font-size:22px !important;}
+      .hl-hide-sp{display:none !important;}
+      .hl-btn{width:100% !important;}
+      .hl-item-img{width:64px !important;}
+      .hl-seal{width:120px !important;height:120px !important;}
+    }
+  </style>
+</head>
+<body id="body" style="margin:0;padding:0;background-color:#F5EFE4;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- プレヘッダー -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5EFE4;">
+    仕上がりを見てから彫刻。欠けても10年間は無料で彫り直します&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE4;">
+    <tr>
+      <td align="center" style="padding:16px 8px 40px;">
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" class="hl-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+          <!-- ブラウザで表示 -->
+          <tr>
+            <td align="right" style="padding:0 4px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.5;color:#666666;">
+              {% web_view 'ブラウザで表示' %}
+            </td>
+          </tr>
+
+          <!-- ヘッダー（ロゴ） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px 4px 0 0;padding:24px 20px;border-bottom:1px solid #DFDFDF;">
+              <a href="https://hankolab.myshopify.com/" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:18px;line-height:32px;font-weight:bold;color:#FFFFFF;">印</td>
+                    <td style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:20px;line-height:1;font-weight:bold;letter-spacing:0.12em;color:#000000;">HANKOLAB</td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- メイン：印影のイメージ（画像を使わず HTML で描く） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:40px 20px 0;">
+              <table role="presentation" class="hl-seal" width="140" height="140" cellpadding="0" cellspacing="0" border="0" style="width:140px;height:140px;border:5px solid #B7282E;border-radius:50%;">
+                <tr>
+                  <td align="center" valign="middle" style="font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:38px;line-height:1.15;font-weight:bold;color:#B7282E;">山田<br>太郎</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:28px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:bold;letter-spacing:0.08em;color:#B7282E;">一生使う印鑑だから</p>
+              <h1 class="hl-h1" style="margin:0 0 20px;font-size:26px;line-height:1.4;font-weight:bold;color:#000000;">彫る前に、印影を<br>ご確認いただけます</h1>
+            </td>
+          </tr>
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:0 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0;font-size:16px;line-height:1.8;">
+                {% if person.last_name %}{{ person.last_name }} {{ first_name|default:'' }} 様{% else %}{{ first_name|default:'お客様' }}{% if person.first_name %} 様{% endif %}{% endif %}
+              </p>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.8;">
+                実印や印鑑セットは、役所に登録して何十年も使うものです。「仕上がりを見ないまま注文するのは不安」というお声にお応えして、HANKOLAB では <strong style="color:#000000;">彫刻の前に印影のデザインをお送りし、ご確認いただいてから</strong> お彫りしています。
+              </p>
+            </td>
+          </tr>
+
+          <!-- 無料印影プレビュー：流れ -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">FREE PREVIEW</p>
+              <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">無料印影プレビューの流れ</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="hl-stack" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">01</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">ご注文</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">いつもどおり、彫刻文字・書体・運気を入力してご注文ください。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">02</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">印影をメールでお届け</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">職人が文字を配置した印影のデザインを、画像でお送りします。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="33%" valign="top" style="padding:16px;background-color:#F5EFE4;border-radius:4px;">
+                    <p style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;line-height:1.2;font-weight:bold;color:#B7282E;">03</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">ご確認のうえ彫刻</p>
+                    <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">修正は2回まで無料。ご了承をいただいてから彫刻を始めます。</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 印影プレビューの見本画像 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:16px 40px 8px;">
+              <!-- 差し替え: 実際の印影デザインの見本画像（幅 1040px 以上・PNG）。Klaviyo の画像ライブラリにアップロードした URL に置き換える -->
+              <img src="https://placehold.co/1040x520/F1ECE0/B7282E/png?text=Seal+Preview+Sample&amp;font=playfair-display" width="520" alt="印影プレビューの見本（実際にお送りするデザイン画像のイメージ）" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:4px;background-color:#F1ECE0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:14px;line-height:1.6;color:#B7282E;text-align:center;">
+              <p style="margin:8px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:13px;line-height:1.6;color:#666666;">お送りする印影プレビューのイメージ。文字の太さや配置のご希望もお伺いします。</p>
+            </td>
+          </tr>
+
+          <!-- 欠け保証 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #B7282E;border-radius:4px;">
+                <tr>
+                  <td class="hl-stack" width="120" align="center" valign="middle" bgcolor="#B7282E" style="width:120px;background-color:#B7282E;padding:20px 8px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:#FFFFFF;">
+                    <p style="margin:0;font-size:14px;line-height:1.4;">欠け保証</p>
+                    <p style="margin:4px 0 0;font-size:40px;line-height:1.1;font-weight:bold;">10<span style="font-size:18px;">年</span></p>
+                  </td>
+                  <td class="hl-stack" valign="middle" style="padding:20px 24px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                    <p style="margin:0;font-size:17px;line-height:1.5;font-weight:bold;color:#000000;">欠けても、無料で彫り直します</p>
+                    <p style="margin:8px 0 0;font-size:15px;line-height:1.8;">お届けから10年以内に、通常のご使用で印面が欠けたり割れたりした場合は、同じ内容で新しくお作りします。印影が変わると登録し直しが必要になる実印だからこそ、長くお使いいただける約束をしています。</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- カートの商品 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;">
+              <h2 style="margin:0 0 4px;font-size:18px;line-height:1.4;font-weight:bold;color:#000000;">お預かりしているご注文内容</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;border-top:1px solid #DFDFDF;">
+                {% for item in event.extra.line_items %}
+                <tr>
+                  <td class="hl-item-img" width="72" valign="top" style="width:72px;padding:14px 0;border-bottom:1px solid #DFDFDF;">
+                    {% if item.product.images.0.src %}
+                    <img src="{{ item.product.images.0.src }}" width="72" alt="{{ item.product.title }}" style="display:block;width:100%;max-width:72px;height:auto;border:0;border-radius:4px;background-color:#F5EFE4;">
+                    {% else %}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr><td height="64" align="center" valign="middle" bgcolor="#F5EFE4" style="height:64px;background-color:#F5EFE4;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:22px;font-weight:bold;color:#B7282E;">印</td></tr>
+                    </table>
+                    {% endif %}
+                  </td>
+                  <td valign="top" style="padding:14px 0 14px 14px;border-bottom:1px solid #DFDFDF;color:#333333;">
+                    <p style="margin:0;font-size:15px;line-height:1.5;font-weight:bold;color:#000000;">{{ item.product.title }}</p>
+                    {% if item.variant_title %}<p style="margin:4px 0 0;font-size:14px;line-height:1.6;color:#666666;">{{ item.variant_title }}</p>{% endif %}
+                    <p style="margin:2px 0 0;font-size:14px;line-height:1.6;color:#666666;">数量：{{ item.quantity }}</p>
+                  </td>
+                  <td valign="top" align="right" style="padding:14px 0 14px 8px;border-bottom:1px solid #DFDFDF;font-size:15px;line-height:1.5;color:#000000;white-space:nowrap;">{{ item.line_price|floatformat:0 }}円</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td colspan="3" align="right" style="padding:14px 0 0;font-size:16px;line-height:1.5;color:#000000;">
+                    合計 <strong style="font-size:20px;">{{ event|lookup:'$value'|floatformat:0 }}円</strong><span style="font-size:13px;color:#666666;">（税込）</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" align="right" style="padding:6px 0 0;font-size:14px;line-height:1.6;">
+                    {% if event|lookup:'$value' >= 11000 %}<span style="color:#B7282E;font-weight:bold;">送料無料でお届けします</span>{% else %}<span style="color:#666666;">11,000円（税込）以上で送料無料。ケース・朱肉のご追加もご検討ください</span>{% endif %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- メインのボタン -->
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 40px;border-radius:0 0 4px 4px;">
+              <table role="presentation" class="hl-btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#000000" style="border-radius:14px;">
+                    <a href="{{ event.extra.responsive_checkout_url }}" target="_blank" style="display:block;padding:16px 48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.2;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:14px;">印影を確認して注文する</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:13px;line-height:1.6;color:#666666;">印影のご確認後、7〜14営業日以内に発送します。<br>ご質問はこのメールにご返信ください。</p>
+            </td>
+          </tr>
+
+          <!-- フッター -->
+          <tr>
+            <td align="center" style="padding:32px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.8;color:#666666;">
+              <p style="margin:0;">このメールは、HANKOLAB でご注文手続きを始められた方にお送りしています。<br>行き違いでご注文済みの場合は、ご容赦ください。</p>
+              <p style="margin:12px 0 0;">
+                <a href="https://hankolab.myshopify.com/policies/legal-notice" target="_blank" style="color:#666666;text-decoration:underline;">特定商取引法に基づく表記</a>&nbsp;｜&nbsp;<a href="https://hankolab.myshopify.com/policies/privacy-policy" target="_blank" style="color:#666666;text-decoration:underline;">プライバシーポリシー</a>
+              </p>
+              <p style="margin:12px 0 0;">{% unsubscribe 'メールの配信停止' %}&nbsp;｜&nbsp;{% manage_preferences 'メールの受け取り設定' %}</p>
+              <p style="margin:12px 0 0;">{{ organization.name }}<br>{{ organization.full_address }}</p>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

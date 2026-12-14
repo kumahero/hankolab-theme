@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!--
+  HANKOLAB / Klaviyo HTML テンプレート
+  Flow   : HL_02_購入後フォロー_ライフイベント ＞ Email 2（Placed Order から 14日後。未発送なら 21日後）
+  件名   : 印鑑が届いたら、はじめにお読みください
+  プレヘッダー: きれいに押す4つのコツと、長持ちさせるお手入れ
+  使う変数:
+    first_name / person.last_name / person.first_name（宛名）
+    event.extra.name（注文番号）、event.extra.line_items（ご購入の商品）
+    organization.name / organization.full_address（フッター）
+  差し替え:
+    印鑑ケース・高級練り朱肉の画像（placehold.co のダミー）→ 商品画像（Shopify の CDN の URL、正方形 480px 以上）
+  リンク : 商品ページのハンドルは docs/products-import.md と同じ（inkan-case / neri-shuniku）
+  規約   : .claude/skills/klaviyo-html-email/SKILL.md
+-->
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>印鑑が届いたら、はじめにお読みください</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>td,th,p,a,span{font-family:'Meiryo',sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
+    u + #body a{color:inherit;text-decoration:none;}
+    @media only screen and (max-width:620px){
+      .hl-container{width:100% !important;}
+      .hl-px{padding-left:20px !important;padding-right:20px !important;}
+      .hl-stack{display:block !important;width:100% !important;box-sizing:border-box !important;}
+      .hl-stack-gap{padding-top:12px !important;}
+      .hl-h1{font-size:22px !important;}
+      .hl-hide-sp{display:none !important;}
+      .hl-btn{width:100% !important;}
+      .hl-xsell-img{max-width:240px !important;margin:16px auto 0 !important;border-radius:4px !important;}
+    }
+  </style>
+</head>
+<!-- プレビュー用（node klaviyo/tools/build-preview.mjs で自動生成。Klaviyo には emails/03_post_purchase_care_and_crosssell.html を貼り付ける） -->
+<body id="body" style="margin:0;padding:0;background-color:#F5EFE4;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- プレヘッダー -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5EFE4;">
+    きれいに押す4つのコツと、長持ちさせるお手入れ&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5EFE4;">
+    <tr>
+      <td align="center" style="padding:16px 8px 40px;">
+        <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" class="hl-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+          <!-- ブラウザで表示 -->
+          <tr>
+            <td align="right" style="padding:0 4px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.5;color:#666666;">
+              <a href="#" style="color:inherit;text-decoration:underline;">ブラウザで表示</a>
+            </td>
+          </tr>
+
+          <!-- ヘッダー（ロゴ） -->
+          <tr>
+            <td align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px 4px 0 0;padding:24px 20px;border-bottom:1px solid #DFDFDF;">
+              <a href="https://hankolab.myshopify.com/" target="_blank" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:4px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:18px;line-height:32px;font-weight:bold;color:#FFFFFF;">印</td>
+                    <td style="padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:20px;line-height:1;font-weight:bold;letter-spacing:0.12em;color:#000000;">HANKOLAB</td>
+                  </tr>
+                </table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- メイン -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:bold;letter-spacing:0.08em;color:#B7282E;">印鑑のお取り扱いガイド</p>
+              <h1 class="hl-h1" style="margin:0 0 20px;font-size:26px;line-height:1.4;font-weight:bold;color:#000000;">印鑑が届いたら、<br>はじめにお読みください</h1>
+              <p style="margin:0;font-size:16px;line-height:1.8;">
+                山田 太郎 様
+              </p>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.8;">
+                このたびは HANKOLAB（ご注文番号 #1024）をご利用いただき、ありがとうございました。職人が一本ずつ仕上げた印鑑は、届きましたでしょうか。<br>
+                大切な書類に押す前に、<strong style="color:#000000;">きれいに押すコツ</strong> と <strong style="color:#000000;">長持ちさせるお手入れ</strong> をご覧ください。
+              </p>
+            </td>
+          </tr>
+
+          <!-- ご購入の印鑑 -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:20px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5EFE4" style="background-color:#F5EFE4;border-radius:4px;">
+                <tr>
+                  <td style="padding:14px 18px;font-size:14px;line-height:1.8;color:#333333;">
+                    <span style="font-weight:bold;color:#000000;">ご購入の商品</span><br>
+                    ・個人用 印鑑3本セット（黒水牛 / 黒水牛 / 本柘）<br>・高級練り朱肉<br>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- きれいに押す4つのコツ -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">HOW TO PRESS</p>
+              <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">きれいに押す、4つのコツ</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="hl-stack" width="50%" valign="top" style="padding:16px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:16px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:32px;font-weight:bold;color:#FFFFFF;">壱</td>
+                      <td style="padding-left:10px;font-size:16px;line-height:1.4;font-weight:bold;color:#000000;">印面を拭く</td>
+                    </tr></table>
+                    <p style="margin:10px 0 0;font-size:14px;line-height:1.8;">押す前に、柔らかい布で印面のほこりを払います。文字の溝のごみが、かすれの原因になります。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="50%" valign="top" style="padding:16px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:16px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:32px;font-weight:bold;color:#FFFFFF;">弐</td>
+                      <td style="padding-left:10px;font-size:16px;line-height:1.4;font-weight:bold;color:#000000;">朱肉は軽く、数回</td>
+                    </tr></table>
+                    <p style="margin:10px 0 0;font-size:14px;line-height:1.8;">ぐっと押し付けず、ポンポンと軽く数回たたくように付けます。付けすぎると、にじみの原因になります。</p>
+                  </td>
+                </tr>
+                <tr><td colspan="3" height="8" style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>
+                <tr>
+                  <td class="hl-stack" width="50%" valign="top" style="padding:16px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:16px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:32px;font-weight:bold;color:#FFFFFF;">参</td>
+                      <td style="padding-left:10px;font-size:16px;line-height:1.4;font-weight:bold;color:#000000;">「の」の字に力をかける</td>
+                    </tr></table>
+                    <p style="margin:10px 0 0;font-size:14px;line-height:1.8;">捺印マットなど少し柔らかい台の上で、ひらがなの「の」を書くように、ゆっくり均等に力をかけます。</p>
+                  </td>
+                  <td class="hl-hide-sp" width="8" style="width:8px;font-size:0;">&nbsp;</td>
+                  <td class="hl-stack hl-stack-gap" width="50%" valign="top" style="padding:16px;border:1px solid #DFDFDF;border-radius:4px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td width="32" height="32" align="center" valign="middle" bgcolor="#B7282E" style="width:32px;height:32px;background-color:#B7282E;border-radius:16px;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:15px;line-height:32px;font-weight:bold;color:#FFFFFF;">肆</td>
+                      <td style="padding-left:10px;font-size:16px;line-height:1.4;font-weight:bold;color:#000000;">まっすぐ持ち上げる</td>
+                    </tr></table>
+                    <p style="margin:10px 0 0;font-size:14px;line-height:1.8;">書類を軽く押さえ、印鑑を真上に離します。斜めに離すと、印影がぶれてしまいます。</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- お手入れ -->
+          <tr>
+            <td class="hl-px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 40px 40px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">CARE</p>
+              <h2 style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">長持ちさせる、お手入れ</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">使ったあと</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">ティッシュや柔らかい布で、印面の朱肉をやさしく拭き取ります。<strong style="color:#000000;">水洗いや歯ブラシは使わないでください</strong>（印材が傷み、細い線が欠けやすくなります）。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">しまう場所</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;font-size:15px;line-height:1.8;">直射日光・エアコンの風・暖房器具の近くを避けます。本柘は乾燥に、水牛は急な温度の変化に弱い素材です。<strong style="color:#000000;">ケースに入れて保管</strong> すると、落としたときの欠けも防げます。</td>
+                </tr>
+                <tr>
+                  <td width="96" valign="top" style="width:96px;padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:14px;line-height:1.7;font-weight:bold;color:#B7282E;">朱肉</td>
+                  <td valign="top" style="padding:12px 0;border-top:1px solid #DFDFDF;border-bottom:1px solid #DFDFDF;font-size:15px;line-height:1.8;">使い終わったら蓋をしっかり閉め、乾燥を防ぎます。練り朱肉は、表面が固くなってきたら付属のヘラで練り直すと、色の出が戻ります。</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ケース・朱肉のご案内 -->
+          <tr>
+            <td class="hl-px" bgcolor="#F1ECE0" style="background-color:#F1ECE0;padding:40px 40px 8px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+              <p style="margin:0 0 8px;font-size:12px;line-height:1.5;letter-spacing:0.16em;color:#B7282E;">ACCESSORIES</p>
+              <h2 style="margin:0 0 8px;font-size:20px;line-height:1.4;font-weight:bold;color:#000000;">印鑑を守る、ケースと朱肉</h2>
+              <p style="margin:0;font-size:15px;line-height:1.8;">ケースは「対応サイズ」を、お手元の印鑑と同じ大きさ（mm）でお選びください。</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="hl-px" bgcolor="#F1ECE0" style="background-color:#F1ECE0;padding:16px 40px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <!-- 印鑑ケース -->
+                  <td class="hl-stack" width="50%" valign="top" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px;">
+                    <a href="https://hankolab.myshopify.com/products/inkan-case" target="_blank" style="text-decoration:none;">
+                      <!-- 差し替え: 印鑑ケースの商品画像（正方形 480px 以上） -->
+                      <img src="https://placehold.co/480x480/F5EFE4/B7282E/png?text=Inkan+Case&amp;font=playfair-display" width="256" alt="印鑑ケース" class="hl-xsell-img" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:4px 4px 0 0;background-color:#F5EFE4;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.6;font-weight:bold;color:#B7282E;text-align:center;">
+                    </a>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                          <p style="margin:0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">印鑑ケース</p>
+                          <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">印鑑のサイズに合わせた専用ケース。落下や乾燥から印面を守ります。布張りと本革の2種類。</p>
+                          <p style="margin:8px 0 0;font-size:15px;line-height:1.5;color:#000000;"><strong>1,100円</strong> / <strong>3,300円</strong><span style="font-size:12px;color:#666666;">（税込）</span></p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td class="hl-hide-sp" width="12" style="width:12px;font-size:0;">&nbsp;</td>
+                  <!-- 高級練り朱肉 -->
+                  <td class="hl-stack hl-stack-gap" width="50%" valign="top" style="padding:0;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:4px;">
+                      <tr>
+                        <td>
+                          <a href="https://hankolab.myshopify.com/products/neri-shuniku" target="_blank" style="text-decoration:none;">
+                            <!-- 差し替え: 高級練り朱肉の商品画像（正方形 480px 以上） -->
+                            <img src="https://placehold.co/480x480/F5EFE4/B7282E/png?text=Neri+Shuniku&amp;font=playfair-display" width="256" alt="高級練り朱肉" class="hl-xsell-img" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:4px 4px 0 0;background-color:#F5EFE4;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.6;font-weight:bold;color:#B7282E;text-align:center;">
+                          </a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333333;">
+                          <p style="margin:0;font-size:16px;line-height:1.5;font-weight:bold;color:#000000;">高級練り朱肉</p>
+                          <p style="margin:6px 0 0;font-size:14px;line-height:1.7;">発色が深く、にじみにくい練り朱肉。実印の捺印や大切な契約に。</p>
+                          <p style="margin:8px 0 0;font-size:15px;line-height:1.5;color:#000000;"><strong>1,650円</strong><span style="font-size:12px;color:#666666;">（税込）</span></p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- メインのボタン -->
+          <tr>
+            <td class="hl-px" align="center" bgcolor="#F1ECE0" style="background-color:#F1ECE0;padding:24px 40px 40px;border-radius:0 0 4px 4px;">
+              <table role="presentation" class="hl-btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" bgcolor="#000000" style="border-radius:14px;">
+                    <a href="https://hankolab.myshopify.com/products/inkan-case" target="_blank" style="display:block;padding:16px 48px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.2;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:14px;">印鑑ケースを見る</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:15px;line-height:1.6;">
+                <a href="https://hankolab.myshopify.com/products/neri-shuniku" target="_blank" style="font-weight:bold;color:#000000;text-decoration:underline;">高級練り朱肉を見る</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- フッター -->
+          <tr>
+            <td align="center" style="padding:32px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;font-size:12px;line-height:1.8;color:#666666;">
+              <p style="margin:0;">このメールは、HANKOLAB で印鑑をご購入いただいた方にお送りしています。<br>印鑑の仕上がりについてのご相談は、このメールにご返信ください。</p>
+              <p style="margin:12px 0 0;">
+                <a href="https://hankolab.myshopify.com/policies/legal-notice" target="_blank" style="color:#666666;text-decoration:underline;">特定商取引法に基づく表記</a>&nbsp;｜&nbsp;<a href="https://hankolab.myshopify.com/policies/privacy-policy" target="_blank" style="color:#666666;text-decoration:underline;">プライバシーポリシー</a>
+              </p>
+              <p style="margin:12px 0 0;"><a href="#" style="color:inherit;text-decoration:underline;">メールの配信停止</a>&nbsp;｜&nbsp;<a href="#" style="color:inherit;text-decoration:underline;">メールの受け取り設定</a></p>
+              <p style="margin:12px 0 0;">HANKOLAB 印鑑専門店<br>〒100-0005 東京都千代田区丸の内1-1-1 サンプルビル 5F</p>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

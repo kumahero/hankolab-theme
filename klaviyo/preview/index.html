@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANKOLAB Klaviyo メール プレビュー</title>
+<style>
+  body{margin:0;padding:24px;background:#EDEAE3;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif;color:#333;}
+  h1{font-size:20px;margin:0 0 4px;color:#000;}
+  p.lead{margin:0 0 24px;font-size:14px;line-height:1.8;}
+  section{margin:0 0 48px;}
+  h2{font-size:17px;margin:0 0 4px;color:#000;}
+  h2 span{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:4px;background:#B7282E;color:#fff;font-size:12px;vertical-align:2px;}
+  .note{margin:0 0 12px;font-size:13px;color:#666;}
+  .frames{display:flex;gap:24px;align-items:flex-start;overflow-x:auto;}
+  figure{margin:0;}
+  figcaption{font-size:12px;color:#666;margin-bottom:6px;}
+  iframe{border:1px solid #CFC6B4;background:#fff;border-radius:8px;height:1400px;}
+  a{color:#000;}
+</style>
+</head>
+<body>
+<h1>HANKOLAB × Klaviyo メール プレビュー</h1>
+<p class="lead">サンプルのデータ（山田 太郎 様）を流し込んだ表示です。Klaviyo には <code>klaviyo/emails/</code> の HTML を貼り付けてください。<br>作り直し: <code>node klaviyo/tools/build-preview.mjs</code></p>
+<section>
+  <h2><span>01</span>彫刻内容は、そのままお預かりしています</h2>
+  <p class="note">Checkout Started（10,000円以上・送料無料の例）。2行目は商品画像がないときの表示／<a href="01_abandoned_checkout_1.html" target="_blank">単体で開く</a></p>
+  <div class="frames">
+    <figure><figcaption>スマホ（375px）</figcaption><iframe src="01_abandoned_checkout_1.html" width="375" title="彫刻内容は、そのままお預かりしています（スマホ）"></iframe></figure>
+    <figure><figcaption>PC（680px）</figcaption><iframe src="01_abandoned_checkout_1.html" width="680" title="彫刻内容は、そのままお預かりしています（PC）"></iframe></figure>
+  </div>
+</section>
+<section>
+  <h2><span>02</span>実印は、彫る前に印影をご確認いただけます</h2>
+  <p class="note">Checkout Started（Trigger Split の Yes 側：$value 10,000円以上）／<a href="02_abandoned_checkout_2_high_value.html" target="_blank">単体で開く</a></p>
+  <div class="frames">
+    <figure><figcaption>スマホ（375px）</figcaption><iframe src="02_abandoned_checkout_2_high_value.html" width="375" title="実印は、彫る前に印影をご確認いただけます（スマホ）"></iframe></figure>
+    <figure><figcaption>PC（680px）</figcaption><iframe src="02_abandoned_checkout_2_high_value.html" width="680" title="実印は、彫る前に印影をご確認いただけます（PC）"></iframe></figure>
+  </div>
+</section>
+<section>
+  <h2><span>03</span>印鑑が届いたら、はじめにお読みください</h2>
+  <p class="note">Placed Order（注文から14日後・発送済み）／<a href="03_post_purchase_care_and_crosssell.html" target="_blank">単体で開く</a></p>
+  <div class="frames">
+    <figure><figcaption>スマホ（375px）</figcaption><iframe src="03_post_purchase_care_and_crosssell.html" width="375" title="印鑑が届いたら、はじめにお読みください（スマホ）"></iframe></figure>
+    <figure><figcaption>PC（680px）</figcaption><iframe src="03_post_purchase_care_and_crosssell.html" width="680" title="印鑑が届いたら、はじめにお読みください（PC）"></iframe></figure>
+  </div>
+</section>
+</body>
+</html>
